@@ -1,0 +1,27 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  readLink?: string;
+  wikiLink?: string;
+}
+
+const { kicker, title, excerpt, date, readLink = '#', wikiLink = '#' } = Astro.props;
+---
+
+<div class="hero-novel">
+  <div>
+    <div class="hero-novel-kicker">{kicker}</div>
+    <div class="hero-novel-title" set:html={title} />
+    <div class="hero-novel-excerpt">{excerpt}</div>
+  </div>
+  <div class="hero-novel-footer">
+    <span>{date}</span>
+    <span style="opacity:0.3">·</span>
+    <a class="read-link" href={readLink}>1장 읽기</a>
+    <span style="opacity:0.3">·</span>
+    <a class="read-link" href={wikiLink} style="color:var(--text-3)">세계관 위키</a>
+  </div>
+</div>

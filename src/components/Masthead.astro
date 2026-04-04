@@ -1,0 +1,66 @@
+---
+interface Props {
+  subtitle?: string;
+  volume?: string;
+  date?: string;
+  activeNav?: string;
+}
+
+const {
+  subtitle = '',
+  volume = 'Vol.01 · No.01',
+  date = new Date().toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long' }),
+  activeNav = '전체',
+} = Astro.props;
+
+const navItems = [
+  { label: '전체', href: '/' },
+  { label: '글', href: '/writing/' },
+  { label: '소설', href: '/novel/' },
+  { label: '개발', href: '/devlog/' },
+  { label: '큐레이션', href: '/curation/' },
+  { label: '소개', href: '/about/' },
+];
+---
+
+<div class="page">
+  <div class="masthead">
+    <div class="masthead-top">
+      <div class="masthead-meta-left">
+        {subtitle}<br />
+        
+      </div>
+      <div class="title-wrap">
+        <a href="/" class="mag-title">KIMMINJAE</a>
+      </div>
+      <div class="masthead-meta">
+        {volume}<br />
+        {date}
+      </div>
+    </div>
+    <nav class="masthead-nav">
+      {navItems.map((item) => (
+        <a href={item.href} class:list={[{ active: item.label === activeNav }]} data-ko={item.label}>{item.label}</a>
+      ))}
+    </nav>
+  </div>
+</div>
+
+<script>
+  const i18n: Record<string, string> = {
+    '전체': 'All',
+    '글': 'Writing',
+    '소설': 'Novel',
+    '개발': 'Dev',
+    '큐레이션': 'Curation',
+    '소개': 'About',
+  };
+
+  const isKo = navigator.language.startsWith('ko');
+  if (!isKo) {
+    document.querySelectorAll<HTMLAnchorElement>('.masthead-nav a[data-ko]').forEach((a) => {
+      const en = i18n[a.dataset.ko!];
+      if (en) a.textContent = en;
+    });
+  }
+</script>

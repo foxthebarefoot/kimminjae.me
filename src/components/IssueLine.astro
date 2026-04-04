@@ -1,0 +1,49 @@
+---
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+const displayItems = items.slice(0, 5);
+---
+
+<div class="issue-line">
+  <span class="iss-accent">이번 호</span>
+  <div class="issue-ticker">
+    <div class="issue-ticker-track">
+      {displayItems.map((item) => (
+        <>
+          <div class="issue-dot"></div>
+          <span>{item}</span>
+        </>
+      ))}
+      {/* duplicate for seamless loop */}
+      {displayItems.map((item) => (
+        <>
+          <div class="issue-dot"></div>
+          <span>{item}</span>
+        </>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  function initTicker() {
+    const ticker = document.querySelector('.issue-ticker') as HTMLElement;
+    const track = document.querySelector('.issue-ticker-track') as HTMLElement;
+    if (!ticker || !track) return;
+
+    // only scroll if content overflows
+    const halfWidth = track.scrollWidth / 2;
+    if (halfWidth <= ticker.clientWidth) {
+      track.style.animation = 'none';
+      return;
+    }
+
+    track.style.setProperty('--ticker-half', `${halfWidth}px`);
+  }
+
+  initTicker();
+  document.addEventListener('astro:after-swap', initTicker);
+</script>

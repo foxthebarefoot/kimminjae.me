@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import Footer from '../../components/Footer.astro';
+
+const novels = (await getCollection('novel', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// group by series
+const seriesMap = new Map<string, typeof novels>();
+for (const n of novels) {
+  const key = n.data.series ?? '단편';
+  if (!seriesMap.has(key)) seriesMap.set(key, []);
+  seriesMap.get(key)!.push(n);
+}
+
+function formatDate(d: Date) {
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+}
+
+const left = novels.filter((_, i) => i % 2 === 0);
+const right = novels.filter((_, i) => i % 2 === 1);
+---
+
+<Base title="소설 — KIMMINJAE">
+  <Masthead activeNav="소설" />
+
+  <div class="page">
+    <div class="list-header">
+      <div class="list-header-title">소설</div>
+      <div class="list-header-desc">연재와 단편 — 다른 세계를 써내려가는 중</div>
+      <div class="list-header-count">{novels.length} chapters · {seriesMap.size} series</div>
+    </div>
+
+    {novels.length > 0 ? (
+      <div class="list-grid">
+        <div class="list-col">
+          {left.map((entry, i) => (
+            <a class="list-entry" href={`/novel/${entry.id}/`}>
+              <div class="list-entry-kicker">
+                {entry.data.series ?? '단편'}
+                {entry.data.chapter != null && ` · ${entry.data.chapter}장`}
+              </div>
+              <div class:list={['list-entry-title', { featured: i === 0 }]} set:html={entry.data.title} />
+              <div class="list-entry-excerpt">{entry.data.excerpt}</div>
+              <div class="list-entry-meta">
+                <span>{formatDate(entry.data.date)}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+        <div class="col-divider" />
+        <div class="list-col">
+          {right.map((entry) => (
+            <a class="list-entry" href={`/novel/${entry.id}/`}>
+              <div class="list-entry-kicker">
+                {entry.data.series ?? '단편'}
+                {entry.data.chapter != null && ` · ${entry.data.chapter}장`}
+              </div>
+              <div class="list-entry-title" set:html={entry.data.title} />
+              <div class="list-entry-excerpt">{entry.data.excerpt}</div>
+              <div class="list-entry-meta">
+                <span>{formatDate(entry.data.date)}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <div style="padding: 4rem 0; text-align: center;">
+        <div class="list-entry-meta">아직 연재된 소설이 없습니다.</div>
+      </div>
+    )}
+  </div>
+
+  <Footer />
+</Base>

@@ -1,0 +1,56 @@
+---
+interface Props {
+  entry: {
+    id: string;
+    body?: string;
+    data: {
+      title: string;
+      type: 'film' | 'music' | 'item';
+      director?: string;
+      year?: number;
+      artist?: string;
+      album?: string;
+      icon?: string;
+      note: string;
+    };
+  };
+}
+
+const { entry } = Astro.props;
+const typeLabel: Record<string, string> = { film: '영화', music: '음악', item: '아이템' };
+const link = entry.body?.trim() ? `/curation/${entry.id}/` : null;
+const Tag = link ? 'a' : 'div';
+---
+
+<Tag class="curation-card" {...(link ? { href: link, style: 'text-decoration:none;display:block;' } : {})}>
+  <div class="curation-card-type">{typeLabel[entry.data.type] ?? entry.data.type}</div>
+
+  {entry.data.type === 'film' && (
+    <div class="curation-card-visual">
+      <div class="film-inner">
+        <div class="film-year">{entry.data.director?.toUpperCase()} · {entry.data.year}</div>
+        <div class="film-name" set:html={entry.data.title} />
+      </div>
+    </div>
+  )}
+
+  {entry.data.type === 'music' && (
+    <div class="curation-card-visual">
+      <div class="film-inner">
+        <div class="film-year">{entry.data.artist}</div>
+        <div class="film-name">{entry.data.title}</div>
+      </div>
+    </div>
+  )}
+
+  {entry.data.type === 'item' && (
+    <div class="curation-card-visual">
+      <div class="icon">{entry.data.icon ?? '·'}</div>
+    </div>
+  )}
+
+  <div class="curation-card-title" set:html={entry.data.title} />
+  {entry.data.artist && <div class="curation-card-sub">{entry.data.artist}</div>}
+  {entry.data.director && <div class="curation-card-sub">{entry.data.director}, {entry.data.year}</div>}
+  <div class="curation-card-note">{entry.data.note}</div>
+</Tag>

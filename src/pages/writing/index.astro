@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import Footer from '../../components/Footer.astro';
+
+const writings = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const essays = writings.filter((w) => w.data.type === 'essay');
+const reviews = writings.filter((w) => w.data.type === 'review');
+
+function formatDate(d: Date) {
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+}
+
+// split into two columns (alternating)
+const left = writings.filter((_, i) => i % 2 === 0);
+const right = writings.filter((_, i) => i % 2 === 1);
+---
+
+<Base title="글 — KIMMINJAE">
+  <Masthead activeNav="글" />
+
+  <div class="page">
+    <div class="list-header">
+      <div class="list-header-title">글</div>
+      <div class="list-header-desc">에세이, 서평 — 읽고 쓰고 생각한 것들</div>
+      <div class="list-header-count">{writings.length} entries · {essays.length} essays · {reviews.length} reviews</div>
+    </div>
+
+    {writings.length > 0 ? (
+      <div class="list-grid">
+        <div class="list-col">
+          {left.map((entry) => (
+            <a class="list-entry" href={`/writing/${entry.id}/`}>
+              <div class="list-entry-kicker">
+                {entry.data.type === 'essay' ? '에세이' : '서평'}
+                {entry.data.bookAuthor && ` · ${entry.data.bookAuthor}`}
+              </div>
+              <div class:list={['list-entry-title', { featured: left.indexOf(entry) === 0 }]}>
+                {entry.data.title}
+              </div>
+              <div class="list-entry-excerpt">{entry.data.excerpt}</div>
+              <div class="list-entry-meta">
+                <span>{formatDate(entry.data.date)}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+        <div class="col-divider" />
+        <div class="list-col">
+          {right.map((entry) => (
+            <a class="list-entry" href={`/writing/${entry.id}/`}>
+              <div class="list-entry-kicker">
+                {entry.data.type === 'essay' ? '에세이' : '서평'}
+                {entry.data.bookAuthor && ` · ${entry.data.bookAuthor}`}
+              </div>
+              <div class="list-entry-title">{entry.data.title}</div>
+              <div class="list-entry-excerpt">{entry.data.excerpt}</div>
+              <div class="list-entry-meta">
+                <span>{formatDate(entry.data.date)}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <div style="padding: 4rem 0; text-align: center;">
+        <div class="list-entry-meta">아직 작성된 글이 없습니다.</div>
+      </div>
+    )}
+  </div>
+
+  <Footer />
+</Base>

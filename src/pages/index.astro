@@ -1,17 +1,236 @@
 ---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
+import IssueLine from '../components/IssueLine.astro';
+import DevItem from '../components/DevItem.astro';
+import SideItem from '../components/SideItem.astro';
+import Footer from '../components/Footer.astro';
 
+// fetch all collections, filter drafts, sort by date desc
+const novels = (await getCollection('novel', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const writings = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const devlogs = (await getCollection('devlog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const curations = (await getCollection('curation', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// subcategories
+const essays = writings.filter((w) => w.data.type === 'essay');
+const reviews = writings.filter((w) => w.data.type === 'review');
+const films = curations.filter((c) => c.data.type === 'film');
+const music = curations.filter((c) => c.data.type === 'music');
+const items = curations.filter((c) => c.data.type === 'item');
+
+// featured (latest of each)
+const featuredNovel = novels[0];
+const featuredEssay = essays[0];
+const featuredReview = reviews[0];
+
+// issue line: collect titles from latest content
+const stripHtml = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const issueItems: string[] = [];
+if (featuredEssay) issueItems.push(stripHtml(featuredEssay.data.title));
+if (featuredNovel) {
+  issueItems.push(`${featuredNovel.data.series ?? '소설'} 연재 - ${stripHtml(featuredNovel.data.title)}`);
+}
+if (devlogs[0]) issueItems.push(stripHtml(devlogs[0].data.title));
+if (films[0]) issueItems.push(stripHtml(films[0].data.title));
+if (music[0]) issueItems.push(`${music[0].data.artist} · ${stripHtml(music[0].data.album ?? music[0].data.title)}`);
+
+// has content flags
+const hasHero = featuredNovel || featuredEssay;
+const hasColumns = devlogs.length > 0 || curations.length > 0;
+const hasBottomRow = films.length > 0 || items.length > 0 || reviews.length > 0;
+
+function formatDate(d: Date) {
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+}
+
+function hasBody(entry: { body?: string }) {
+  return !!entry.body?.trim();
+}
+
+const filmHasBody = films[0] && hasBody(films[0]);
+const itemHasBody = items[0] && hasBody(items[0]);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base title="KIMMINJAE">
+
+  <Masthead />
+
+  {issueItems.length > 0 && <IssueLine items={issueItems} />}
+
+  <div class="page">
+
+    {/* ── HERO ── */}
+    {hasHero && (
+      <div class="hero">
+        {featuredNovel ? (
+          <div class="hero-novel">
+            <a href={`/novel/${featuredNovel.id}/`} style="text-decoration:none;">
+              <div class="hero-novel-kicker">
+                {featuredNovel.data.series
+                  ? `소설 · ${featuredNovel.data.series} 연재`
+                  : '소설'}
+              </div>
+              <div class="hero-novel-title" set:html={featuredNovel.data.title} />
+              <div class="hero-novel-excerpt">{featuredNovel.data.excerpt}</div>
+            </a>
+            <div class="hero-novel-footer">
+              <span>{formatDate(featuredNovel.data.date)}</span>
+              <span style="opacity:0.3">·</span>
+              <a class="read-link" href={`/novel/${featuredNovel.id}`}>읽기</a>
+            </div>
+          </div>
+        ) : <div />}
+
+        {featuredNovel && (featuredEssay || featuredReview) && (
+          <div class="hero-divider" />
+        )}
+
+        {featuredEssay ? (
+          <div class="hero-right">
+            <a class="hero-essay" href={`/writing/${featuredEssay.id}/`} style="text-decoration:none;display:block;">
+              <div class="section-label">에세이</div>
+              <div class="hero-essay-title">{featuredEssay.data.title}</div>
+              <div class="hero-essay-excerpt">{featuredEssay.data.excerpt}</div>
+            </a>
+            {featuredReview?.data.quote && (
+              <div class="hero-quote">
+                <blockquote>&ldquo;{featuredReview.data.quote}&rdquo;</blockquote>
+                <cite>
+                  {featuredReview.data.bookAuthor}, 『{featuredReview.data.bookTitle}』{' '}
+                  <a href={`/writing/${featuredReview.id}`}>→ 서평</a>
+                </cite>
+              </div>
+            )}
+          </div>
+        ) : featuredReview ? (
+          <div class="hero-right">
+            <a class="hero-essay" href={`/writing/${featuredReview.id}/`} style="text-decoration:none;display:block;">
+              <div class="section-label">서평</div>
+              <div class="hero-essay-title">{featuredReview.data.title}</div>
+              <div class="hero-essay-excerpt">{featuredReview.data.excerpt}</div>
+            </a>
+          </div>
+        ) : <div />}
+      </div>
+    )}
+
+    {/* ── COLUMNS: devlog + curation ── */}
+    {hasColumns && (
+      <div class="columns-wrap">
+        {devlogs.length > 0 ? (
+          <div class="col-main">
+            <div class="col-label">개발일지</div>
+            {devlogs.slice(0, 3).map((entry, i) => (
+              <>
+                {i > 0 && <div class="dev-divider" />}
+                <DevItem
+                  title={entry.data.title}
+                  logs={entry.data.logs}
+                  tags={entry.data.tags}
+                  href={`/devlog/${entry.id}/`}
+                />
+              </>
+            ))}
+          </div>
+        ) : <div />}
+
+        {devlogs.length > 0 && curations.length > 0 && (
+          <div class="col-divider" />
+        )}
+
+        {curations.length > 0 ? (
+          <div class="col-side">
+            <div class="col-label">큐레이션</div>
+            {curations.slice(0, 4).map((entry) => (
+              <SideItem
+                type={entry.data.type === 'music' ? '음악' : entry.data.type === 'film' ? '영화' : '아이템'}
+                title={entry.data.type !== 'music' ? entry.data.title : undefined}
+                note={entry.data.note}
+                music={entry.data.type === 'music' ? { title: entry.data.title, artist: entry.data.artist! } : undefined}
+                href={hasBody(entry) ? `/curation/${entry.id}/` : undefined}
+              />
+            ))}
+          </div>
+        ) : <div />}
+      </div>
+    )}
+
+    {/* ── BOTTOM ROW ── */}
+    {hasBottomRow && (
+      <div class="bottom-row">
+        {films[0] ? (
+          filmHasBody ? (
+            <a class="bottom-col" href={`/curation/${films[0].id}/`} style="padding-left:0;text-decoration:none;">
+              <div class="col-label">영화</div>
+              <div class="film-block">
+                <div class="film-inner">
+                  <div class="film-year">
+                    {films[0].data.director?.toUpperCase()} · {films[0].data.year}
+                  </div>
+                  <div class="film-name" set:html={films[0].data.title} />
+                </div>
+              </div>
+              <div class="film-note">{films[0].data.note}</div>
+            </a>
+          ) : (
+            <div class="bottom-col" style="padding-left:0;">
+              <div class="col-label">영화</div>
+              <div class="film-block">
+                <div class="film-inner">
+                  <div class="film-year">
+                    {films[0].data.director?.toUpperCase()} · {films[0].data.year}
+                  </div>
+                  <div class="film-name" set:html={films[0].data.title} />
+                </div>
+              </div>
+              <div class="film-note">{films[0].data.note}</div>
+            </div>
+          )
+        ) : <div class="bottom-col" style="padding-left:0;" />}
+
+        <div class="col-divider" />
+
+        {items[0] ? (
+          itemHasBody ? (
+            <a class="bottom-col" href={`/curation/${items[0].id}/`} style="text-decoration:none;">
+              <div class="col-label">아이템</div>
+              <div class="item-block">{items[0].data.icon ?? '✒'}</div>
+              <div class="side-title" style="margin-bottom:0.3rem;">{items[0].data.title}</div>
+              <div class="film-note">{items[0].data.note}</div>
+            </a>
+          ) : (
+            <div class="bottom-col">
+              <div class="col-label">아이템</div>
+              <div class="item-block">{items[0].data.icon ?? '✒'}</div>
+              <div class="side-title" style="margin-bottom:0.3rem;">{items[0].data.title}</div>
+              <div class="film-note">{items[0].data.note}</div>
+            </div>
+          )
+        ) : <div class="bottom-col" />}
+
+        <div class="col-divider" />
+
+        {reviews[0] ? (
+          <a class="bottom-col" href={`/writing/${reviews[0].id}/`} style="padding-right:0;text-decoration:none;">
+            <div class="col-label">서평</div>
+            <div class="review-title">{reviews[0].data.title}</div>
+            <div class="review-excerpt">{reviews[0].data.excerpt}</div>
+          </a>
+        ) : <div class="bottom-col" style="padding-right:0;" />}
+      </div>
+    )}
+
+  </div>
+
+  <Footer />
+
+</Base>

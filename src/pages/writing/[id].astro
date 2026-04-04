@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('writing');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const kicker = entry.data.type === 'review'
+  ? `서평 · ${entry.data.bookAuthor ?? ''}`
+  : '에세이';
+---
+
+<Post
+  title={entry.data.title}
+  date={entry.data.date}
+  kicker={kicker}
+  backLabel="글"
+  backHref="/writing/"
+>
+  <Content />
+</Post>

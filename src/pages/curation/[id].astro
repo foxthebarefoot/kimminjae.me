@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('curation');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const typeLabel: Record<string, string> = { film: '영화', music: '음악', item: '아이템' };
+const kicker = typeLabel[entry.data.type] ?? entry.data.type;
+---
+
+<Post
+  title={entry.data.title}
+  date={entry.data.date}
+  kicker={kicker}
+  backLabel="큐레이션"
+  backHref="/curation/"
+>
+  <Content />
+</Post>

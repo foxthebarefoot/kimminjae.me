@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import Footer from '../../components/Footer.astro';
+import { projects } from '../../data/projects';
+---
+
+<Base title="프로젝트 — KIMMINJAE">
+  <Masthead activeNav="프로젝트" />
+
+  <div class="page">
+    <div class="list-header">
+      <div class="list-header-title">프로젝트</div>
+      <div class="list-header-desc">만들고 있는 것들</div>
+      <div class="list-header-count">{projects.length} projects</div>
+    </div>
+
+    <div class="project-list">
+      {projects.map((p) => (
+        <a class="project-card" href={p.url} target="_blank" rel="noopener noreferrer">
+          <div class="project-card-name">{p.name}</div>
+          <div class="project-card-desc" data-ko={p.desc} data-en={p.descEn}>{p.desc}</div>
+          <div class="project-card-url">{p.url.replace('https://', '')} →</div>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <Footer />
+</Base>
+
+<script>
+  const isKo = navigator.language.startsWith('ko');
+  if (!isKo) {
+    document.querySelectorAll<HTMLElement>('.project-card-desc[data-en]').forEach((el) => {
+      el.textContent = el.dataset.en!;
+    });
+    const title = document.querySelector('.list-header-title');
+    if (title) title.textContent = 'Projects';
+    const desc = document.querySelector('.list-header-desc');
+    if (desc) desc.textContent = 'Things I\'m building';
+  }
+</script>
+
+<style>
+  .project-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 0;
+    border-bottom: 1px solid var(--border-md);
+  }
+
+  .project-card {
+    padding: 2.5rem 2rem;
+    border-right: 0.5px solid var(--border);
+    border-bottom: 0.5px solid var(--border);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    transition: background 0.15s;
+  }
+  .project-card:nth-child(2n) { border-right: none; }
+  .project-card:hover { background: var(--surface); }
+
+  .project-card-name {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .project-card-desc {
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--text-2);
+    flex: 1;
+  }
+
+  .project-card-url {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 768px) {
+    .project-list { grid-template-columns: 1fr; }
+    .project-card { border-right: none; padding: 2rem 0; }
+  }
+</style>

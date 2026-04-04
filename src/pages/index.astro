@@ -6,6 +6,7 @@ import IssueLine from '../components/IssueLine.astro';
 import DevItem from '../components/DevItem.astro';
 import SideItem from '../components/SideItem.astro';
 import Footer from '../components/Footer.astro';
+import { projects } from '../data/projects';
 
 // fetch all collections, filter drafts, sort by date desc
 const novels = (await getCollection('novel', ({ data }) => !data.draft))
@@ -58,6 +59,7 @@ function hasBody(entry: { body?: string }) {
 
 const filmHasBody = films[0] && hasBody(films[0]);
 const itemHasBody = items[0] && hasBody(items[0]);
+
 ---
 
 <Base title="KIMMINJAE">
@@ -228,6 +230,17 @@ const itemHasBody = items[0] && hasBody(items[0]);
         ) : <div class="bottom-col" style="padding-right:0;" />}
       </div>
     )}
+
+    {/* ── PROJECTS ── */}
+    <div class="project-row">
+      {projects.map((p) => (
+        <a class="project-cell" href={p.url} target="_blank" rel="noopener noreferrer">
+          <div class="col-label">프로젝트</div>
+          <div class="review-title" style="font-style:italic;">{p.name}</div>
+          <div class="film-note">{p.desc}</div>
+        </a>
+      ))}
+    </div>
 
   </div>
 

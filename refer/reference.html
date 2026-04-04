@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIMMINJAE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #F0EDE6;
+    --surface:  #E8E4DC;
+    --border:   rgba(30,28,22,0.15);
+    --border-md:rgba(30,28,22,0.25);
+    --text:     #1A1816;
+    --text-2:   #4A4840;
+    --text-3:   #8A8880;
+    --accent:   #5C7A5E;
+    --accent-2: #3D5640;
+    --mono:     'DM Mono', monospace;
+    --serif:    'Playfair Display', 'Noto Serif KR', serif;
+    --body:     'Noto Serif KR', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    border-bottom: 2.5px solid var(--text);
+    padding: 1.2rem 2rem 0;
+  }
+  .masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 0.6rem;
+  }
+  .masthead-meta {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    line-height: 1.8;
+    text-align: right;
+  }
+  .masthead-meta-left {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    line-height: 1.8;
+  }
+  .title-wrap {
+    text-align: center;
+    flex: 1;
+    padding: 0 1rem;
+  }
+  .mag-title {
+    font-family: var(--serif);
+    font-size: clamp(48px, 8vw, 88px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    line-height: 1;
+    display: block;
+  }
+  .masthead-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border-top: 0.5px solid var(--border-md);
+    margin-top: 0.6rem;
+  }
+  .masthead-nav a {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--text-2);
+    text-decoration: none;
+    padding: 0.5rem 1.5rem;
+    border-right: 0.5px solid var(--border);
+    transition: background 0.15s;
+    text-transform: uppercase;
+  }
+  .masthead-nav a:first-child { border-left: 0.5px solid var(--border); }
+  .masthead-nav a:hover { background: var(--surface); color: var(--text); }
+  .masthead-nav a.active { color: var(--accent-2); }
+
+  /* ── ISSUE LINE ── */
+  .issue-line {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 2rem;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--text);
+  }
+  .issue-line span {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--bg);
+    opacity: 0.7;
+  }
+  .issue-line .iss-accent { color: var(--bg); opacity: 1; font-weight: 400; }
+  .issue-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--bg); opacity: 0.3; flex-shrink: 0; }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ── HERO SECTION ── */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border-md);
+    min-height: 340px;
+  }
+  .hero-divider { background: var(--border-md); }
+
+  .hero-novel {
+    padding: 2.5rem 2rem 2.5rem 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .hero-novel-kicker {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-novel-kicker::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+  .hero-novel-title {
+    font-family: var(--serif);
+    font-size: 42px;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+  .hero-novel-excerpt {
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--text-2);
+    margin-bottom: 1.5rem;
+    flex: 1;
+  }
+  .hero-novel-footer {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-3);
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .read-link {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent-2);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+  .read-link::after { content: ' →'; }
+
+  .hero-right {
+    padding: 2.5rem 0 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .hero-essay {
+    flex: 1;
+    padding-bottom: 1.5rem;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+  .hero-essay-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 0.6rem;
+  }
+  .hero-essay-excerpt {
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--text-2);
+  }
+  .hero-quote {
+    flex-shrink: 0;
+  }
+  .hero-quote blockquote {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    margin-bottom: 0.4rem;
+  }
+  .hero-quote cite {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text-3);
+    font-style: normal;
+    padding-left: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-quote cite a { color: var(--accent); text-decoration: none; }
+
+  /* ── COLUMNS ── */
+  .columns-wrap {
+    display: grid;
+    grid-template-columns: 2fr 1px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border-md);
+    padding: 2rem 0;
+  }
+  .col-divider { background: var(--border); }
+
+  .col-main { padding-right: 2rem; }
+  .col-side { padding-left: 2rem; }
+
+  .col-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    padding-bottom: 0.7rem;
+    border-bottom: 0.5px solid var(--border-md);
+    margin-bottom: 1.2rem;
+  }
+
+  /* dev card */
+  .dev-item { margin-bottom: 1.5rem; }
+  .dev-item:last-child { margin-bottom: 0; }
+  .dev-title {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .dev-log {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-left: 2px solid var(--accent);
+    border-radius: 4px;
+    padding: 0.6rem 0.8rem;
+    line-height: 1.85;
+    color: var(--text-2);
+    margin-bottom: 0.5rem;
+  }
+  .dev-log .cm { color: var(--text-3); }
+  .dev-log .kw { color: var(--accent); }
+  .dev-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dev-tag { font-family: var(--mono); font-size: 9.5px; color: var(--accent); }
+  .dev-tag::before { content: '#'; }
+
+  .dev-divider { height: 0.5px; background: var(--border); margin: 1.2rem 0; }
+
+  /* sidebar items */
+  .side-item { margin-bottom: 1.4rem; padding-bottom: 1.4rem; border-bottom: 0.5px solid var(--border); }
+  .side-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .side-type {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+  }
+  .side-title {
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+  .side-note {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-2);
+    line-height: 1.7;
+  }
+
+  /* music player */
+  .music-player {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.7rem 0.9rem;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+  .play-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 0.5px solid var(--border-md);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .play-btn svg { width: 9px; height: 9px; fill: var(--text); margin-left: 1px; }
+  .m-title { font-family: var(--serif); font-size: 13px; color: var(--text); }
+  .m-artist { font-family: var(--mono); font-size: 9.5px; color: var(--text-3); margin-top: 1px; }
+
+  /* ── BOTTOM ROW ── */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr;
+    gap: 0;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border-md);
+  }
+  .bottom-col { padding: 0 1.5rem; }
+  .bottom-col:first-child { padding-left: 0; }
+  .bottom-col:last-child { padding-right: 0; }
+
+  .film-block {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    aspect-ratio: 3/2;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 0.8rem;
+    border-radius: 2px;
+  }
+  .film-inner { text-align: center; padding: 1rem; }
+  .film-year { font-family: var(--mono); font-size: 9px; color: var(--text-3); letter-spacing: 0.08em; margin-bottom: 6px; }
+  .film-name { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--text); line-height: 1.5; }
+  .film-note { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); line-height: 1.7; }
+
+  .item-block {
+    border: 0.5px solid var(--border);
+    background: var(--surface);
+    aspect-ratio: 3/2;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 0.8rem;
+    border-radius: 2px;
+    font-size: 36px;
+    opacity: 0.3;
+  }
+
+  .review-title {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .review-excerpt {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-2);
+    line-height: 1.75;
+  }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    padding: 1.5rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-left {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text-3);
+    letter-spacing: 0.05em;
+    line-height: 1.8;
+  }
+  .footer-right {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="page">
+  <div class="masthead">
+    <div class="masthead-top">
+      <div class="masthead-meta-left">
+        환경사회학 · 소설 · 개발<br>
+        gidda.kr 운영자
+      </div>
+      <div class="title-wrap">
+        <span class="mag-title">KIMMINJAE</span>
+      </div>
+      <div class="masthead-meta">
+        Vol.01 · No.03<br>
+        March 2026
+      </div>
+    </div>
+    <nav class="masthead-nav">
+      <a href="#" class="active">전체</a>
+      <a href="#">글</a>
+      <a href="#">소설</a>
+      <a href="#">개발</a>
+      <a href="#">큐레이션</a>
+      <a href="#">소개</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ISSUE LINE -->
+<div class="issue-line">
+  <span class="iss-accent">이번 호</span>
+  <div class="issue-dot"></div>
+  <span>멀미의 감각</span>
+  <div class="issue-dot"></div>
+  <span>듀오스피어 1장 연재</span>
+  <div class="issue-dot"></div>
+  <span>OLL 개발일지 #7</span>
+  <div class="issue-dot"></div>
+  <span>잔 딜망 단상</span>
+  <div class="issue-dot"></div>
+  <span>Men I Trust · Saturation</span>
+</div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-novel">
+      <div>
+        <div class="hero-novel-kicker">소설 · 듀오스피어 연재</div>
+        <div class="hero-novel-title">백색 장벽<br>너머</div>
+        <div class="hero-novel-excerpt">
+          Hiva-Ka의 여성 노인들은 북쪽 하늘에서 보이지 않던 별이 보이기 시작한다고 말했다. 그것이 무엇을 의미하는지 아는 사람은 이 섬에 두 명뿐이었다. 해류가 서서히 약해지고 있었고, 항해 경험 많은 선원들이 먼저 느끼고 있었다.
+        </div>
+      </div>
+      <div class="hero-novel-footer">
+        <span>2026. 3. 1</span>
+        <span style="opacity:0.3">·</span>
+        <a class="read-link" href="#">1장 읽기</a>
+        <span style="opacity:0.3">·</span>
+        <a class="read-link" href="#" style="color:var(--text-3)">세계관 위키</a>
+      </div>
+    </div>
+
+    <div class="hero-divider"></div>
+
+    <div class="hero-right">
+      <div class="hero-essay">
+        <div class="section-label">에세이</div>
+        <div class="hero-essay-title">멀미의 감각 — 상대적 안정 속에서 행성적 위기를 살아가기</div>
+        <div class="hero-essay-excerpt">한국에 살면서 느끼는 이상한 멀미가 있다. 세계가 무너지고 있다는 감각과, 오늘도 마트에 출근해야 한다는 감각이 동시에 존재한다.</div>
+      </div>
+      <div class="hero-quote">
+        <blockquote>"우리는 자연을 위해 싸우는 것이 아니다. 우리가 살고 싶은 세계를 위해 싸우는 것이다."</blockquote>
+        <cite>Brand &amp; Wissen, 『제국적 생활양식』 <a href="#">→ 서평</a></cite>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLUMNS -->
+  <div class="columns-wrap">
+    <div class="col-main">
+      <div class="col-label">개발일지</div>
+
+      <div class="dev-item">
+        <div class="dev-title">OLL — SQLite-vec 임베딩 파이프라인 구축기</div>
+        <div class="dev-log">
+          <span class="cm">// MMR 알고리즘으로 serendipity를 수치화</span><br>
+          <span class="cm">// 문제: "우연함"이 너무 결정론적으로 느껴짐</span><br>
+          <span class="kw">next</span> → lambda 튜닝 실험 · 감정 레이어 설계
+        </div>
+        <div class="dev-tags">
+          <span class="dev-tag">OLL</span>
+          <span class="dev-tag">로컬퍼스트</span>
+          <span class="dev-tag">벡터DB</span>
+          <span class="dev-tag">Tauri</span>
+        </div>
+      </div>
+
+      <div class="dev-divider"></div>
+
+      <div class="dev-item">
+        <div class="dev-title">gidda 파이프라인 — BERTopic 토픽 모델링 연동</div>
+        <div class="dev-log">
+          <span class="cm">// OpenAlex API → 논문 수집 자동화 완료</span><br>
+          <span class="cm">// BERTopic 한국어 환경 세팅 중</span><br>
+          <span class="kw">issue</span> → 환경 관련 코퍼스 부족
+        </div>
+        <div class="dev-tags">
+          <span class="dev-tag">gidda</span>
+          <span class="dev-tag">NLP</span>
+          <span class="dev-tag">Python</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="col-side">
+      <div class="col-label">큐레이션</div>
+
+      <div class="side-item">
+        <div class="side-type">음악</div>
+        <div class="music-player">
+          <div class="play-btn">
+            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
+          </div>
+          <div>
+            <div class="m-title">Saturation</div>
+            <div class="m-artist">Men I Trust</div>
+          </div>
+        </div>
+        <div class="side-note">요즘 이 앨범만 튼다. 아무것도 안 해도 되는 것 같은 느낌.</div>
+      </div>
+
+      <div class="side-item">
+        <div class="side-type">아이템</div>
+        <div class="side-title">LAMY Safari 만년필</div>
+        <div class="side-note">3년째. 잉크는 항상 Iroshizuku 이나바노무라사키. 손글씨가 싫어졌다가 이걸로 다시 좋아졌다.</div>
+      </div>
+
+      <div class="side-item">
+        <div class="side-type">세계관</div>
+        <div class="side-title">듀오스피어 — 적도 순환류와 천년의 장벽</div>
+        <div class="side-note">이 세계의 가장 근본적인 조건은 하나다. 적도에 육지가 없다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+
+    <div class="bottom-col" style="padding-left:0;">
+      <div class="col-label">영화</div>
+      <div class="film-block">
+        <div class="film-inner">
+          <div class="film-year">CHANTAL AKERMAN · 1975</div>
+          <div class="film-name">잔 딜망,<br>콩고 거리 23번지</div>
+        </div>
+      </div>
+      <div class="film-note">무너짐은 언제나 조용히 온다. 아무것도 설명하지 않는다. 그냥 보여준다. 그래서 더 무섭다.</div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="bottom-col">
+      <div class="col-label">아이템</div>
+      <div class="item-block">✒</div>
+      <div class="side-title" style="margin-bottom:0.3rem;">LAMY Safari 만년필</div>
+      <div class="film-note">3년째 쓰고 있다. 손글씨가 싫어졌다가 이걸로 다시 좋아졌다.</div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="bottom-col" style="padding-right:0;">
+      <div class="col-label">서평</div>
+      <div class="review-title">『제국적 생활양식』— 우리의 일상이 착취 위에 서 있다는 것</div>
+      <div class="review-excerpt">Brand와 Wissen은 묻는다. 우리의 평범한 소비가 어떻게 지구 반대편의 누군가의 삶을 갈아 넣는가. 탈성장이 금욕이 아니라 다른 삶의 방식임을 설득하는 책.</div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="site-footer">
+    <div class="footer-left">
+      kimminjae.me<br>
+      © 2026 Kim Minjae · All rights reserved
+    </div>
+    <div class="footer-right">지속 불가능한 세계에서 지속 가능성을 씁니다.</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -5,22 +5,32 @@ import SpotifyEmbed from '../../components/SpotifyEmbed.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('curation');
-  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  const idSet = new Set(entries.map((e) => e.id));
+  return entries.map((entry) => {
+    const isEn = entry.id.endsWith('-en');
+    const altId = isEn ? entry.id.slice(0, -3) /* strip '-en' */ : `${entry.id}-en`;
+    const altLangHref = idSet.has(altId) ? `/curation/${altId}/` : undefined;
+    return { params: { id: entry.id }, props: { entry, altLangHref } };
+  });
 }
 
-const { entry } = Astro.props;
+const { entry, altLangHref } = Astro.props;
 const { Content } = await render(entry);
+const lang = entry.data.lang ?? (entry.id.endsWith('-en') ? 'en' : 'ko');
 
-const typeLabel: Record<string, string> = { film: '영화', music: '음악', item: '아이템' };
-const kicker = typeLabel[entry.data.type] ?? entry.data.type;
+const typeLabelKo: Record<string, string> = { film: '영화', music: '음악', item: '아이템' };
+const typeLabelEn: Record<string, string> = { film: 'Film', music: 'Music', item: 'Item' };
+const kicker = (lang === 'en' ? typeLabelEn : typeLabelKo)[entry.data.type] ?? entry.data.type;
 ---
 
 <Post
   title={entry.data.title}
   date={entry.data.date}
   kicker={kicker}
-  backLabel="큐레이션"
+  backLabel={lang === 'en' ? 'Curation' : '큐레이션'}
   backHref="/curation/"
+  lang={lang}
+  altLangHref={altLangHref}
 >
   {entry.data.spotify && <SpotifyEmbed src={entry.data.spotify} />}
   <Content />

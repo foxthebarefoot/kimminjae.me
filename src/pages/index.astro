@@ -9,19 +9,19 @@ import Footer from '../components/Footer.astro';
 import { projects } from '../data/projects';
 
 // fetch all collections, filter drafts, sort by date desc
-const novels = (await getCollection('novel', ({ data }) => !data.draft))
+const novels = (await getCollection('novel', ({ data }) => !data.draft && data.lang !== 'en'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const writings = (await getCollection('writing', ({ data }) => !data.draft))
+const writings = (await getCollection('writing', ({ data }) => !data.draft && data.lang !== 'en'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const devlogs = (await getCollection('devlog', ({ data }) => !data.draft))
+const devlogs = (await getCollection('devlog', ({ data }) => !data.draft && data.lang !== 'en'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const curations = (await getCollection('curation', ({ data }) => !data.draft))
+const curations = (await getCollection('curation', ({ data }) => !data.draft && data.lang !== 'en'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const notes = (await getCollection('note', ({ data }) => !data.draft))
+const notes = (await getCollection('note', ({ data }) => !data.draft && data.lang !== 'en'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 function stripMarkdown(s: string) {

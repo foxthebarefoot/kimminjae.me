@@ -4,11 +4,18 @@ import Post from '../../layouts/Post.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('note');
-  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  const idSet = new Set(entries.map((e) => e.id));
+  return entries.map((entry) => {
+    const isEn = entry.id.endsWith('-en');
+    const altId = isEn ? entry.id.slice(0, -3) /* strip '-en' */ : `${entry.id}-en`;
+    const altLangHref = idSet.has(altId) ? `/note/${altId}/` : undefined;
+    return { params: { id: entry.id }, props: { entry, altLangHref } };
+  });
 }
 
-const { entry } = Astro.props;
+const { entry, altLangHref } = Astro.props;
 const { Content } = await render(entry);
+const lang = entry.data.lang ?? (entry.id.endsWith('-en') ? 'en' : 'ko');
 
 function formatDate(d: Date) {
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
@@ -20,8 +27,10 @@ const displayTitle = entry.data.title ?? formatDate(entry.data.date);
 <Post
   title={displayTitle}
   date={entry.data.date}
-  backLabel="여백"
+  backLabel={lang === 'en' ? 'Margin' : '여백'}
   backHref="/note/"
+  lang={lang}
+  altLangHref={altLangHref}
 >
   <Content />
 </Post>

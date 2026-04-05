@@ -4,24 +4,34 @@ import Post from '../../layouts/Post.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('novel');
-  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  const idSet = new Set(entries.map((e) => e.id));
+  return entries.map((entry) => {
+    const isEn = entry.id.endsWith('-en');
+    const altId = isEn ? entry.id.slice(0, -3) /* strip '-en' */ : `${entry.id}-en`;
+    const altLangHref = idSet.has(altId) ? `/novel/${altId}/` : undefined;
+    return { params: { id: entry.id }, props: { entry, altLangHref } };
+  });
 }
 
-const { entry } = Astro.props;
+const { entry, altLangHref } = Astro.props;
 const { Content } = await render(entry);
+const lang = entry.data.lang ?? (entry.id.endsWith('-en') ? 'en' : 'ko');
 
-const kicker = [
-  entry.data.series,
-  entry.data.chapter != null ? `${entry.data.chapter}장` : null,
-].filter(Boolean).join(' · ') || '소설';
+const chapterSuffix = entry.data.chapter != null
+  ? (lang === 'en' ? `Ch. ${entry.data.chapter}` : `${entry.data.chapter}장`)
+  : null;
+const kicker = [entry.data.series, chapterSuffix].filter(Boolean).join(' · ')
+  || (lang === 'en' ? 'Fiction' : '소설');
 ---
 
 <Post
   title={entry.data.title}
   date={entry.data.date}
   kicker={kicker}
-  backLabel="소설"
+  backLabel={lang === 'en' ? 'Novel' : '소설'}
   backHref="/novel/"
+  lang={lang}
+  altLangHref={altLangHref}
 >
   <Content />
 </Post>

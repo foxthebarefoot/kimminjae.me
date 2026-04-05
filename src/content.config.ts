@@ -1,8 +1,24 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+function slugify(entry: string) {
+  return entry
+    .replace(/\.[^.]+$/, '')       // strip file extension
+    .replace(/\.en$/, '-en')       // .en → -en (preserve lang marker)
+    .replace(/\s+/g, '-')
+    .toLowerCase();
+}
+
+function loader(base: string) {
+  return glob({
+    pattern: '**/*.{md,mdx}',
+    base,
+    generateId: ({ entry }) => slugify(entry),
+  });
+}
+
 const novel = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/novel' }),
+  loader: loader('src/content/novel'),
   schema: z.object({
     title: z.string(),
     lang: z.enum(['ko', 'en']).default('ko'),
@@ -15,7 +31,7 @@ const novel = defineCollection({
 });
 
 const writing = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/writing' }),
+  loader: loader('src/content/writing'),
   schema: z.object({
     title: z.string(),
     lang: z.enum(['ko', 'en']).default('ko'),
@@ -31,7 +47,7 @@ const writing = defineCollection({
 });
 
 const devlog = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/devlog' }),
+  loader: loader('src/content/devlog'),
   schema: z.object({
     title: z.string(),
     lang: z.enum(['ko', 'en']).default('ko'),
@@ -47,7 +63,7 @@ const devlog = defineCollection({
 });
 
 const curation = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/curation' }),
+  loader: loader('src/content/curation'),
   schema: z.object({
     title: z.string(),
     type: z.enum(['film', 'item', 'music']),
@@ -68,7 +84,7 @@ const curation = defineCollection({
 });
 
 const note = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/note' }),
+  loader: loader('src/content/note'),
   schema: z.object({
     title: z.string().optional(),
     lang: z.enum(['ko', 'en']).default('ko'),

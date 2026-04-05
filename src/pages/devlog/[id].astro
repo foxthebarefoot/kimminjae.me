@@ -4,19 +4,28 @@ import Post from '../../layouts/Post.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('devlog');
-  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  const idSet = new Set(entries.map((e) => e.id));
+  return entries.map((entry) => {
+    const isEn = entry.id.endsWith('-en');
+    const altId = isEn ? entry.id.slice(0, -3) /* strip '-en' */ : `${entry.id}-en`;
+    const altLangHref = idSet.has(altId) ? `/devlog/${altId}/` : undefined;
+    return { params: { id: entry.id }, props: { entry, altLangHref } };
+  });
 }
 
-const { entry } = Astro.props;
+const { entry, altLangHref } = Astro.props;
 const { Content } = await render(entry);
+const lang = entry.data.lang ?? (entry.id.endsWith('-en') ? 'en' : 'ko');
 ---
 
 <Post
   title={entry.data.title}
   date={entry.data.date}
   kicker={entry.data.project}
-  backLabel="개발"
+  backLabel={lang === 'en' ? 'Dev' : '개발'}
   backHref="/devlog/"
+  lang={lang}
+  altLangHref={altLangHref}
 >
   <Content />
 </Post>

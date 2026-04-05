@@ -21,6 +21,27 @@ const devlogs = (await getCollection('devlog', ({ data }) => !data.draft))
 const curations = (await getCollection('curation', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
+const notes = (await getCollection('note', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+function stripMarkdown(s: string) {
+  return s
+    .replace(/^---[\s\S]*?---\s*/m, '')
+    .replace(/[#*_~`>\[\]()!|-]/g, '')
+    .replace(/\n+/g, ' ')
+    .trim();
+}
+
+function truncate(s: string, len: number) {
+  if (s.length <= len) return s;
+  return s.slice(0, len).replace(/\s+\S*$/, '') + '…';
+}
+
+const latestNotes = notes.slice(0, 3).map((entry) => ({
+  entry,
+  snippet: truncate(stripMarkdown(entry.body ?? ''), 200),
+}));
+
 // subcategories
 const essays = writings.filter((w) => w.data.type === 'essay');
 const reviews = writings.filter((w) => w.data.type === 'review');
@@ -228,6 +249,26 @@ const itemHasBody = items[0] && hasBody(items[0]);
             <div class="review-excerpt">{reviews[0].data.excerpt}</div>
           </a>
         ) : <div class="bottom-col" style="padding-right:0;" />}
+      </div>
+    )}
+
+    {/* ── NOTES (여백) ── */}
+    {latestNotes.length > 0 && (
+      <div class="notes-row">
+        <div class="col-label">여백</div>
+        <div class="notes-grid">
+          {latestNotes.map(({ entry, snippet }) => (
+            <a class="note-card" href={`/note/${entry.id}/`}>
+              <div class="note-date">{formatDate(entry.data.date)}</div>
+              {entry.data.title && (
+                <div class="note-card-title">{entry.data.title}</div>
+              )}
+              <div class="note-card-body">{snippet}</div>
+              <span class="notes-more">더보기</span>
+            </a>
+          ))}
+        </div>
+        <a class="notes-more" href="/note/" style="display:block;margin-top:0.5rem;">모든 여백 &rarr;</a>
       </div>
     )}
 

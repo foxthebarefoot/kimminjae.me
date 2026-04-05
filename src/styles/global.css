@@ -680,6 +680,51 @@ body {
 }
 
 /* ── PROJECT ROW (home) ── */
+/* ── NOTES ROW (home) ── */
+.notes-row {
+  border-bottom: 1px solid var(--border-md);
+  padding: 2rem 0;
+}
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+.note-card {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-2);
+  text-decoration: none;
+  display: block;
+  transition: background 0.15s;
+  padding: 0.8rem;
+  margin: -0.8rem;
+  border-radius: 4px;
+}
+.note-card:hover { background: var(--surface); }
+.note-card-title {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+}
+.note-card-body p { margin: 0 0 0.4rem; }
+.note-card-body p:last-child { margin-bottom: 0; }
+.note-card-body ul, .note-card-body ol {
+  padding-left: 1.2rem;
+  margin: 0 0 0.4rem;
+}
+.note-card-body li { margin-bottom: 0.2rem; }
+.notes-more {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  text-decoration: none;
+}
+.notes-more:hover { color: var(--accent-2); }
+
 .project-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -742,6 +787,10 @@ body {
   .about-wrap { grid-template-columns: 1fr; }
   .about-main { padding-right: 0; padding-bottom: 2rem; border-bottom: 0.5px solid var(--border); margin-bottom: 2rem; }
   .about-side { padding-left: 0; }
+
+  .notes-grid { grid-template-columns: 1fr; }
+  .note-feed { grid-template-columns: 1fr; }
+  .note-feed > .col-divider { display: none; }
 
   .project-row { grid-template-columns: 1fr; gap: 1.5rem; }
   .project-cell { padding: 0 !important; border-right: none; }

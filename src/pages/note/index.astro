@@ -1,0 +1,156 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import Footer from '../../components/Footer.astro';
+
+const notes = (await getCollection('note', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+function formatDate(d: Date) {
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+}
+
+const rendered = await Promise.all(
+  notes.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  })
+);
+---
+
+<Base title="여백 — KIMMINJAE">
+  <Masthead activeNav="여백" />
+
+  <div class="page">
+    <div class="list-header">
+      <div class="list-header-title">여백</div>
+      <div class="list-header-desc">짧은 생각, 메모, 단상</div>
+      <div class="list-header-count">{notes.length} notes</div>
+    </div>
+
+    {rendered.length > 0 ? (
+      <div class="note-feed">
+        <div class="note-col">
+          {rendered.filter((_, i) => i % 2 === 0).map(({ entry, Content }) => (
+            <div class="note-item">
+              <div class="note-meta">
+                <span class="note-date">{formatDate(entry.data.date)}</span>
+                {entry.data.tags.length > 0 && (
+                  <span class="note-tags">
+                    {entry.data.tags.map((tag) => <span class="dev-tag">{tag}</span>)}
+                  </span>
+                )}
+              </div>
+              {entry.data.title && (
+                <a class="note-title" href={`/note/${entry.id}/`}>{entry.data.title}</a>
+              )}
+              <div class="note-body">
+                <Content />
+              </div>
+              <a class="note-permalink" href={`/note/${entry.id}/`}>permalink</a>
+            </div>
+          ))}
+        </div>
+        <div class="col-divider" />
+        <div class="note-col">
+          {rendered.filter((_, i) => i % 2 === 1).map(({ entry, Content }) => (
+            <div class="note-item">
+              <div class="note-meta">
+                <span class="note-date">{formatDate(entry.data.date)}</span>
+                {entry.data.tags.length > 0 && (
+                  <span class="note-tags">
+                    {entry.data.tags.map((tag) => <span class="dev-tag">{tag}</span>)}
+                  </span>
+                )}
+              </div>
+              {entry.data.title && (
+                <a class="note-title" href={`/note/${entry.id}/`}>{entry.data.title}</a>
+              )}
+              <div class="note-body">
+                <Content />
+              </div>
+              <a class="note-permalink" href={`/note/${entry.id}/`}>permalink</a>
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <div style="padding: 4rem 0; text-align: center;">
+        <div class="list-entry-meta">아직 작성된 여백이 없습니다.</div>
+      </div>
+    )}
+  </div>
+
+  <Footer />
+</Base>
+
+<style is:global>
+  .note-feed {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .note-col {}
+  .note-item {
+    padding: 1.5rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .note-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .note-date {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-3);
+    letter-spacing: 0.05em;
+  }
+  .note-tags {
+    display: flex;
+    gap: 6px;
+  }
+  .note-title {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--text);
+    text-decoration: none;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .note-title:hover { color: var(--accent-2); }
+  .note-body {
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text-2);
+  }
+  .note-body p { margin-bottom: 0.8rem; }
+  .note-body p:last-child { margin-bottom: 0; }
+  .note-body ul, .note-body ol {
+    padding-left: 1.5rem;
+    margin-bottom: 0.8rem;
+  }
+  .note-body li { margin-bottom: 0.3rem; }
+  .note-body blockquote {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.85;
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    margin: 0.8rem 0;
+    color: var(--text-3);
+  }
+  .note-permalink {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-3);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    margin-top: 0.6rem;
+    display: inline-block;
+  }
+  .note-permalink:hover { color: var(--accent-2); }
+</style>

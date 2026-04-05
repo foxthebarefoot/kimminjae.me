@@ -66,4 +66,15 @@ const curation = defineCollection({
   }),
 });
 
-export const collections = { novel, writing, devlog, curation };
+const note = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/note' }),
+  schema: z.object({
+    title: z.string().optional(),
+    lang: z.enum(['ko', 'en']).default('ko'),
+    tags: z.array(z.string()).default([]),
+    date: z.coerce.date(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { novel, writing, devlog, curation, note };

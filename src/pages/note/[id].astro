@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('note');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+function formatDate(d: Date) {
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+}
+
+const displayTitle = entry.data.title ?? formatDate(entry.data.date);
+---
+
+<Post
+  title={displayTitle}
+  date={entry.data.date}
+  backLabel="여백"
+  backHref="/note/"
+>
+  <Content />
+</Post>

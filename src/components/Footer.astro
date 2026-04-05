@@ -13,6 +13,9 @@ const year = new Date().getFullYear();
       kimminjae.me<br />
       &copy; {year} Kim Minjae &middot; All rights reserved
     </div>
-    <div class="footer-right">{tagline}</div>
+    <div class="footer-right">
+      <a href="https://bsky.app/profile/foxthebarefoot.bsky.social" target="_blank" rel="noopener noreferrer">Bluesky</a>
+      {tagline && <span>{tagline}</span>}
+    </div>
   </div>
 </div>

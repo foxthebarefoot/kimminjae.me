@@ -11,6 +11,9 @@ logs:
 date: 2026-04-06
 ---
 
+* Translated from Korean with the help of Claude.
+
+
 # Introducing EmerCiv's 6 Rules
 
 The EMRG Engine behind the civilization sim EmerCiv is built on two layers.

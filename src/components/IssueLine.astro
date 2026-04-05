@@ -18,7 +18,7 @@ const displayItems = items.slice(0, 5);
         </>
       ))}
       {/* duplicate for seamless loop */}
-      {displayItems.map((item) => (
+      {displayItems.length > 1 && displayItems.map((item) => (
         <>
           <div class="issue-dot"></div>
           <span>{item}</span>

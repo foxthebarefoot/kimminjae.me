@@ -276,6 +276,10 @@ body {
 .col-divider { background: var(--border); }
 .col-main { padding-right: 2rem; }
 .col-side { padding-left: 2rem; }
+.columns-single {
+  border-bottom: 1px solid var(--border-md);
+  padding: 2rem 0;
+}
 
 .col-label {
   font-family: var(--mono);

@@ -1,0 +1,42 @@
+---
+interface Props {
+  src: string;
+  compact?: boolean;
+}
+
+const { src, compact = false } = Astro.props;
+
+function toEmbedUrl(url: string): string {
+  const match = url.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
+  if (match) {
+    return `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator&theme=0`;
+  }
+  return url;
+}
+
+const embedUrl = toEmbedUrl(src);
+const height = compact ? 152 : 352;
+---
+
+<div class:list={['spotify-embed', { compact }]}>
+  <iframe
+    src={embedUrl}
+    width="100%"
+    height={height}
+    style="border:none;display:block;"
+    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+    loading="lazy"
+  ></iframe>
+</div>
+
+<style is:global>
+  .spotify-embed {
+    margin: 2rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .spotify-embed.compact {
+    margin: 0.6rem 0;
+    border-radius: 8px;
+  }
+</style>

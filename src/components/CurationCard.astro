@@ -1,4 +1,6 @@
 ---
+import SpotifyEmbed from './SpotifyEmbed.astro';
+
 interface Props {
   entry: {
     id: string;
@@ -12,13 +14,15 @@ interface Props {
       album?: string;
       icon?: string;
       note: string;
+      spotify?: string;
     };
   };
 }
 
 const { entry } = Astro.props;
 const typeLabel: Record<string, string> = { film: '영화', music: '음악', item: '아이템' };
-const link = entry.body?.trim() ? `/curation/${entry.id}/` : null;
+const hasDetail = !!entry.body?.trim();
+const link = hasDetail ? `/curation/${entry.id}/` : null;
 const Tag = link ? 'a' : 'div';
 ---
 
@@ -34,7 +38,11 @@ const Tag = link ? 'a' : 'div';
     </div>
   )}
 
-  {entry.data.type === 'music' && (
+  {entry.data.type === 'music' && entry.data.spotify && (
+    <SpotifyEmbed src={entry.data.spotify} compact />
+  )}
+
+  {entry.data.type === 'music' && !entry.data.spotify && (
     <div class="curation-card-visual">
       <div class="film-inner">
         <div class="film-year">{entry.data.artist}</div>

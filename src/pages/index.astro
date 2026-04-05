@@ -147,43 +147,71 @@ const itemHasBody = items[0] && hasBody(items[0]);
     )}
 
     {/* ── COLUMNS: devlog + curation ── */}
-    {hasColumns && (
+    {devlogs.length > 0 && curations.length > 0 && (
       <div class="columns-wrap">
-        {devlogs.length > 0 ? (
-          <div class="col-main">
-            <div class="col-label">개발일지</div>
-            {devlogs.slice(0, 3).map((entry, i) => (
-              <>
-                {i > 0 && <div class="dev-divider" />}
-                <DevItem
-                  title={entry.data.title}
-                  logs={entry.data.logs}
-                  tags={entry.data.tags}
-                  href={`/devlog/${entry.id}/`}
-                />
-              </>
-            ))}
-          </div>
-        ) : <div />}
-
-        {devlogs.length > 0 && curations.length > 0 && (
-          <div class="col-divider" />
-        )}
-
-        {curations.length > 0 ? (
-          <div class="col-side">
-            <div class="col-label">큐레이션</div>
-            {curations.slice(0, 4).map((entry) => (
-              <SideItem
-                type={entry.data.type === 'music' ? '음악' : entry.data.type === 'film' ? '영화' : '아이템'}
-                title={entry.data.type !== 'music' ? entry.data.title : undefined}
-                note={entry.data.note}
-                music={entry.data.type === 'music' ? { title: entry.data.title, artist: entry.data.artist! } : undefined}
-                href={hasBody(entry) ? `/curation/${entry.id}/` : undefined}
+        <div class="col-main">
+          <div class="col-label">개발일지</div>
+          {devlogs.slice(0, 3).map((entry, i) => (
+            <>
+              {i > 0 && <div class="dev-divider" />}
+              <DevItem
+                title={entry.data.title}
+                logs={entry.data.logs}
+                tags={entry.data.tags}
+                href={`/devlog/${entry.id}/`}
               />
-            ))}
-          </div>
-        ) : <div />}
+            </>
+          ))}
+        </div>
+        <div class="col-divider" />
+        <div class="col-side">
+          <div class="col-label">큐레이션</div>
+          {curations.slice(0, 4).map((entry) => (
+            <SideItem
+              type={entry.data.type === 'music' ? '음악' : entry.data.type === 'film' ? '영화' : '아이템'}
+              title={entry.data.type !== 'music' ? entry.data.title : undefined}
+              note={entry.data.note}
+              music={entry.data.type === 'music' ? { title: entry.data.title, artist: entry.data.artist! } : undefined}
+              spotify={entry.data.spotify}
+              href={hasBody(entry) ? `/curation/${entry.id}/` : undefined}
+            />
+          ))}
+        </div>
+      </div>
+    )}
+    {devlogs.length > 0 && curations.length === 0 && (
+      <div class="columns-single">
+        <div class="col-label">개발일지</div>
+        {devlogs.slice(0, 3).map((entry, i) => (
+          <>
+            {i > 0 && <div class="dev-divider" />}
+            <DevItem
+              title={entry.data.title}
+              logs={entry.data.logs}
+              tags={entry.data.tags}
+              href={`/devlog/${entry.id}/`}
+            />
+          </>
+        ))}
+      </div>
+    )}
+    {devlogs.length === 0 && curations.length > 0 && (
+      <div class="columns-wrap">
+        <div class="col-main">
+          <div class="col-label">큐레이션</div>
+          {curations.slice(0, 4).map((entry) => (
+            <SideItem
+              type={entry.data.type === 'music' ? '음악' : entry.data.type === 'film' ? '영화' : '아이템'}
+              title={entry.data.type !== 'music' ? entry.data.title : undefined}
+              note={entry.data.note}
+              music={entry.data.type === 'music' ? { title: entry.data.title, artist: entry.data.artist! } : undefined}
+              spotify={entry.data.spotify}
+              href={hasBody(entry) ? `/curation/${entry.id}/` : undefined}
+            />
+          ))}
+        </div>
+        <div class="col-divider" />
+        <div class="col-side" />
       </div>
     )}
 

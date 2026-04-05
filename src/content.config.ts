@@ -61,6 +61,7 @@ const curation = defineCollection({
     // music
     artist: z.string().optional(),
     album: z.string().optional(),
+    spotify: z.string().optional(),
     // item
     icon: z.string().optional(),
   }),

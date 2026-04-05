@@ -1,19 +1,25 @@
 ---
+import SpotifyEmbed from './SpotifyEmbed.astro';
+
 interface Props {
   type: string;
   title?: string;
   note: string;
   music?: { title: string; artist: string };
+  spotify?: string;
   href?: string;
 }
 
-const { type, title, note, music, href } = Astro.props;
+const { type, title, note, music, spotify, href } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
 
 <Tag class="side-item" {...(href ? { href, style: 'text-decoration:none;display:block;' } : {})}>
   <div class="side-type">{type}</div>
-  {music && (
+  {music && spotify && (
+    <SpotifyEmbed src={spotify} compact />
+  )}
+  {music && !spotify && (
     <div class="music-player">
       <button class="play-btn" aria-label="재생">
         <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12" /></svg>

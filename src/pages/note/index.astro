@@ -17,6 +17,10 @@ const rendered = await Promise.all(
     return { entry, Content };
   })
 );
+
+const mid = Math.ceil(rendered.length / 2);
+const leftCol = rendered.slice(0, mid);
+const rightCol = rendered.slice(mid);
 ---
 
 <Base title="여백 — KIMMINJAE">
@@ -32,7 +36,7 @@ const rendered = await Promise.all(
     {rendered.length > 0 ? (
       <div class="note-feed">
         <div class="note-col">
-          {rendered.filter((_, i) => i % 2 === 0).map(({ entry, Content }) => (
+          {leftCol.map(({ entry, Content }) => (
             <div class="note-item">
               <div class="note-meta">
                 <span class="note-date">{formatDate(entry.data.date)}</span>
@@ -54,7 +58,7 @@ const rendered = await Promise.all(
         </div>
         <div class="col-divider" />
         <div class="note-col">
-          {rendered.filter((_, i) => i % 2 === 1).map(({ entry, Content }) => (
+          {rightCol.map(({ entry, Content }) => (
             <div class="note-item">
               <div class="note-meta">
                 <span class="note-date">{formatDate(entry.data.date)}</span>
@@ -156,4 +160,10 @@ const rendered = await Promise.all(
     display: inline-block;
   }
   .note-permalink:hover { color: var(--accent-2); }
+
+  @media (max-width: 768px) {
+    .note-feed { display: block; }
+    .note-feed > .col-divider { display: none; }
+    .note-col { padding: 0; }
+  }
 </style>

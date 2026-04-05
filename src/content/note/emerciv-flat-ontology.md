@@ -1,7 +1,7 @@
 ---
 title: EmerCiv의 평평한 존재론
 date: 2026-04-05
-tags: [EmerCiv, design]
+tags: [EmerCiv, gamedesign, indiegame]
 ---
 
 지금 구상중인 문명 시뮬 EmerCiv에서의 설계 원칙 중 하나가 평평한 존재론이다. 모두 다 노드로 처리되고, 자극주입, 전파, 헵학습, 가지치기, 결정화의 규칙으로 동일하게 처리된다. 

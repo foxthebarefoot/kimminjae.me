@@ -63,7 +63,7 @@ if (featuredNovel) {
 }
 if (devlogs[0]) issueItems.push(stripHtml(devlogs[0].data.title));
 if (films[0]) issueItems.push(stripHtml(films[0].data.title));
-if (music[0]) issueItems.push(`${music[0].data.artist} · ${stripHtml(music[0].data.album ?? music[0].data.title)}`);
+if (music[0]) issueItems.push(`${music[0].data.artist} · ${stripHtml(music[0].data.album ?? '')} — ${stripHtml(music[0].data.title)}`);
 
 // has content flags
 const hasHero = featuredNovel || featuredEssay;

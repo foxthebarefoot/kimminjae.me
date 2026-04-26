@@ -166,7 +166,7 @@ const itemHasBody = items[0] && hasBody(items[0]);
         <div class="col-divider" />
         <div class="col-side">
           <div class="col-label">큐레이션</div>
-          {curations.slice(0, 4).map((entry) => (
+          {curations.slice(0, 2).map((entry) => (
             <SideItem
               type={entry.data.type === 'music' ? '음악' : entry.data.type === 'film' ? '영화' : '아이템'}
               title={entry.data.type !== 'music' ? entry.data.title : undefined}
@@ -199,7 +199,7 @@ const itemHasBody = items[0] && hasBody(items[0]);
       <div class="columns-wrap">
         <div class="col-main">
           <div class="col-label">큐레이션</div>
-          {curations.slice(0, 4).map((entry) => (
+          {curations.slice(0, 2).map((entry) => (
             <SideItem
               type={entry.data.type === 'music' ? '음악' : entry.data.type === 'film' ? '영화' : '아이템'}
               title={entry.data.type !== 'music' ? entry.data.title : undefined}

@@ -1,11 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
 import Footer from '../../components/Footer.astro';
 import CurationCard from '../../components/CurationCard.astro';
+import LangAutoRedirect from '../../components/LangAutoRedirect.astro';
+import { getLocalizedCollection } from '../../lib/i18n';
 
-const curations = (await getCollection('curation', ({ data }) => !data.draft && data.lang !== 'en'))
+const curations = (await getLocalizedCollection('curation', 'ko'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
@@ -33,4 +34,6 @@ const curations = (await getCollection('curation', ({ data }) => !data.draft && 
   </div>
 
   <Footer />
+
+  <LangAutoRedirect currentLang="ko" altHref="/en/curation/" />
 </Base>

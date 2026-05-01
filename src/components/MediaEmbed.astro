@@ -1,0 +1,89 @@
+---
+interface Props {
+  src: string;
+  compact?: boolean;
+}
+
+const { src, compact = false } = Astro.props;
+
+type Provider = 'spotify' | 'youtube' | 'unknown';
+
+function detect(url: string): { provider: Provider; embedUrl: string } {
+  const sp = url.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
+  if (sp) {
+    return {
+      provider: 'spotify',
+      embedUrl: `https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator&theme=0`,
+    };
+  }
+
+  const yt =
+    url.match(/youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/) ??
+    url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+  if (yt) {
+    const id = yt[1];
+    const tsMatch = url.match(/[?&](?:t|start)=(\d+)/);
+    const start = tsMatch ? `?start=${tsMatch[1]}` : '';
+    return {
+      provider: 'youtube',
+      embedUrl: `https://www.youtube.com/embed/${id}${start}`,
+    };
+  }
+
+  return { provider: 'unknown', embedUrl: url };
+}
+
+const { provider, embedUrl } = detect(src);
+const height = compact ? 152 : 352;
+const isYouTube = provider === 'youtube';
+const allow =
+  provider === 'youtube'
+    ? 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+    : 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+---
+
+<div class:list={['media-embed', provider, { compact }]}>
+  {isYouTube ? (
+    <iframe
+      src={embedUrl}
+      width="100%"
+      style="border:none;display:block;"
+      allow={allow}
+      allowfullscreen
+      loading="lazy"
+    ></iframe>
+  ) : (
+    <iframe
+      src={embedUrl}
+      width="100%"
+      height={height}
+      style="border:none;display:block;"
+      allow={allow}
+      loading="lazy"
+    ></iframe>
+  )}
+</div>
+
+<style is:global>
+  .media-embed {
+    margin: 2rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .media-embed.compact {
+    margin: 0.6rem 0;
+    border-radius: 8px;
+  }
+  .media-embed.youtube {
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .media-embed.youtube.compact {
+    max-width: 280px;
+  }
+  .media-embed.youtube iframe {
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+</style>

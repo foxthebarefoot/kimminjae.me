@@ -1,0 +1,42 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Masthead from '../../../components/Masthead.astro';
+import Footer from '../../../components/Footer.astro';
+import CurationCard from '../../../components/CurationCard.astro';
+import LangAutoRedirect from '../../../components/LangAutoRedirect.astro';
+import { getLocalizedCollection } from '../../../lib/i18n';
+import { labels } from '../../../lib/labels';
+
+const L = labels.en;
+
+const curations = (await getLocalizedCollection('curation', 'en'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Base title="Curation — KIMMINJAE">
+  <Masthead lang="en" activeNav={L.nav.curation} />
+
+  <div class="page">
+    <div class="list-header">
+      <div class="list-header-title">{L.listHeader.curationTitle}</div>
+      <div class="list-header-desc">{L.listHeader.curationDesc}</div>
+      <div class="list-header-count">{L.listHeader.curationCount(curations.length)}</div>
+    </div>
+
+    {curations.length > 0 ? (
+      <div class="curation-grid">
+        {curations.map((entry) => (
+          <CurationCard entry={entry} lang="en" />
+        ))}
+      </div>
+    ) : (
+      <div style="padding: 4rem 0; text-align: center;">
+        <div class="list-entry-meta">{L.actions.noCurations}</div>
+      </div>
+    )}
+  </div>
+
+  <Footer />
+
+  <LangAutoRedirect currentLang="en" altHref="/curation/" />
+</Base>

@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Post from '../../layouts/Post.astro';
-import SpotifyEmbed from '../../components/SpotifyEmbed.astro';
+import MediaEmbed from '../../components/MediaEmbed.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('curation');
@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 
 const { entry, altLangHref } = Astro.props;
 const { Content } = await render(entry);
-const lang = entry.data.lang ?? (entry.id.endsWith('-en') ? 'en' : 'ko');
+const lang = entry.id.endsWith('-en') ? 'en' : (entry.data.lang ?? 'ko');
 
 const typeLabelKo: Record<string, string> = { film: '영화', music: '음악', item: '아이템' };
 const typeLabelEn: Record<string, string> = { film: 'Film', music: 'Music', item: 'Item' };
@@ -32,6 +32,6 @@ const kicker = (lang === 'en' ? typeLabelEn : typeLabelKo)[entry.data.type] ?? e
   lang={lang}
   altLangHref={altLangHref}
 >
-  {entry.data.spotify && <SpotifyEmbed src={entry.data.spotify} />}
+  {entry.data.url && <MediaEmbed src={entry.data.url} />}
   <Content />
 </Post>

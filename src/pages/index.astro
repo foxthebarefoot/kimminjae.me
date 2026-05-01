@@ -1,27 +1,28 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import IssueLine from '../components/IssueLine.astro';
 import DevItem from '../components/DevItem.astro';
 import SideItem from '../components/SideItem.astro';
 import Footer from '../components/Footer.astro';
+import LangAutoRedirect from '../components/LangAutoRedirect.astro';
 import { projects } from '../data/projects';
+import { getLocalizedCollection } from '../lib/i18n';
 
-// fetch all collections, filter drafts, sort by date desc
-const novels = (await getCollection('novel', ({ data }) => !data.draft && data.lang !== 'en'))
+// fetch all collections (KO), filter drafts, sort by date desc
+const novels = (await getLocalizedCollection('novel', 'ko'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const writings = (await getCollection('writing', ({ data }) => !data.draft && data.lang !== 'en'))
+const writings = (await getLocalizedCollection('writing', 'ko'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const devlogs = (await getCollection('devlog', ({ data }) => !data.draft && data.lang !== 'en'))
+const devlogs = (await getLocalizedCollection('devlog', 'ko'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const curations = (await getCollection('curation', ({ data }) => !data.draft && data.lang !== 'en'))
+const curations = (await getLocalizedCollection('curation', 'ko'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const notes = (await getCollection('note', ({ data }) => !data.draft && data.lang !== 'en'))
+const notes = (await getLocalizedCollection('note', 'ko'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 function stripMarkdown(s: string) {
@@ -172,7 +173,7 @@ const itemHasBody = items[0] && hasBody(items[0]);
               title={entry.data.type !== 'music' ? entry.data.title : undefined}
               note={entry.data.note}
               music={entry.data.type === 'music' ? { title: entry.data.title, artist: entry.data.artist! } : undefined}
-              spotify={entry.data.spotify}
+              url={entry.data.url}
               href={hasBody(entry) ? `/curation/${entry.id}/` : undefined}
             />
           ))}
@@ -205,7 +206,7 @@ const itemHasBody = items[0] && hasBody(items[0]);
               title={entry.data.type !== 'music' ? entry.data.title : undefined}
               note={entry.data.note}
               music={entry.data.type === 'music' ? { title: entry.data.title, artist: entry.data.artist! } : undefined}
-              spotify={entry.data.spotify}
+              url={entry.data.url}
               href={hasBody(entry) ? `/curation/${entry.id}/` : undefined}
             />
           ))}
@@ -315,4 +316,5 @@ const itemHasBody = items[0] && hasBody(items[0]);
 
   <Footer />
 
+  <LangAutoRedirect currentLang="ko" altHref="/en/" />
 </Base>

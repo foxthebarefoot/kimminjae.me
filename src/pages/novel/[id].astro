@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 
 const { entry, altLangHref } = Astro.props;
 const { Content } = await render(entry);
-const lang = entry.data.lang ?? (entry.id.endsWith('-en') ? 'en' : 'ko');
+const lang = entry.id.endsWith('-en') ? 'en' : (entry.data.lang ?? 'ko');
 
 const chapterSuffix = entry.data.chapter != null
   ? (lang === 'en' ? `Ch. ${entry.data.chapter}` : `${entry.data.chapter}장`)

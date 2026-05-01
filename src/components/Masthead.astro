@@ -1,28 +1,36 @@
 ---
+import { labels } from '../lib/labels';
+
 interface Props {
   subtitle?: string;
   volume?: string;
   date?: string;
   activeNav?: string;
+  lang?: 'ko' | 'en';
 }
 
 const {
   subtitle = '',
   volume = 'Vol.01 · No.01',
   date = new Date().toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long' }),
-  activeNav = '전체',
+  activeNav,
+  lang = 'ko',
 } = Astro.props;
 
+const L = labels[lang];
 const navItems = [
-  { label: '전체', href: '/' },
-  { label: '글', href: '/writing/' },
-  { label: '소설', href: '/novel/' },
-  { label: '개발', href: '/devlog/' },
-  { label: '프로젝트', href: '/project/' },
-  { label: '큐레이션', href: '/curation/' },
-  { label: '여백', href: '/note/' },
-  { label: '소개', href: '/about/' },
+  { key: 'all', label: L.nav.all, href: L.navHref.all },
+  { key: 'writing', label: L.nav.writing, href: L.navHref.writing },
+  { key: 'novel', label: L.nav.novel, href: L.navHref.novel },
+  { key: 'dev', label: L.nav.dev, href: L.navHref.dev },
+  { key: 'projects', label: L.nav.projects, href: L.navHref.projects },
+  { key: 'curation', label: L.nav.curation, href: L.navHref.curation },
+  { key: 'notes', label: L.nav.notes, href: L.navHref.notes },
+  { key: 'about', label: L.nav.about, href: L.navHref.about },
 ];
+
+// activeNav default = 'all' label
+const activeLabel = activeNav ?? L.nav.all;
 ---
 
 <div class="page">
@@ -30,10 +38,10 @@ const navItems = [
     <div class="masthead-top">
       <div class="masthead-meta-left">
         {subtitle}<br />
-        
+
       </div>
       <div class="title-wrap">
-        <a href="/" class="mag-title">KIMMINJAE</a>
+        <a href={lang === 'en' ? '/en/' : '/'} class="mag-title">KIMMINJAE</a>
       </div>
       <div class="masthead-meta">
         Inaugural Issue<br />
@@ -43,29 +51,35 @@ const navItems = [
     </div>
     <nav class="masthead-nav">
       {navItems.map((item) => (
-        <a href={item.href} class:list={[{ active: item.label === activeNav }]} data-ko={item.label}>{item.label}</a>
+        <a
+          href={item.href}
+          class:list={[{ active: item.label === activeLabel }]}
+          {...(lang === 'ko' ? { 'data-ko': item.label } : {})}
+        >{item.label}</a>
       ))}
     </nav>
   </div>
 </div>
 
-<script>
-  const i18n: Record<string, string> = {
-    '전체': 'All',
-    '글': 'Writing',
-    '소설': 'Novel',
-    '개발': 'Dev',
-    '프로젝트': 'Projects',
-    '큐레이션': 'Curation',
-    '여백': 'Margins',
-    '소개': 'About',
-  };
+{lang === 'ko' && (
+  <script>
+    const i18n: Record<string, string> = {
+      '전체': 'All',
+      '글': 'Writing',
+      '소설': 'Novel',
+      '개발': 'Dev',
+      '프로젝트': 'Projects',
+      '큐레이션': 'Curation',
+      '여백': 'Margins',
+      '소개': 'About',
+    };
 
-  const isKo = navigator.language.startsWith('ko');
-  if (!isKo) {
-    document.querySelectorAll<HTMLAnchorElement>('.masthead-nav a[data-ko]').forEach((a) => {
-      const en = i18n[a.dataset.ko!];
-      if (en) a.textContent = en;
-    });
-  }
-</script>
+    const isKo = navigator.language.startsWith('ko');
+    if (!isKo) {
+      document.querySelectorAll<HTMLAnchorElement>('.masthead-nav a[data-ko]').forEach((a) => {
+        const en = i18n[a.dataset.ko!];
+        if (en) a.textContent = en;
+      });
+    }
+  </script>
+)}

@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import { labels } from '../lib/labels';
 
 interface Props {
@@ -15,9 +14,9 @@ const { activeNav, lang = 'ko' } = Astro.props;
 const L = labels[lang];
 
 // 글이 없는 섹션은 메뉴에서 숨긴다.
-const has = async (name: 'writing' | 'novel') =>
-  (await getCollection(name, ({ data }: any) => !data.draft)).length > 0;
-const [hasWriting, hasNovel] = await Promise.all([has('writing'), has('novel')]);
+// (빈 컬렉션을 getCollection으로 부르면 페이지마다 경고가 찍혀서 파일 목록으로 확인)
+const hasWriting = Object.keys(import.meta.glob('../content/writing/**/*.{md,mdx}')).length > 0;
+const hasNovel = Object.keys(import.meta.glob('../content/novel/**/*.{md,mdx}')).length > 0;
 
 const navItems = [
   hasWriting && { label: L.nav.writing, href: L.navHref.writing },

@@ -1,0 +1,9 @@
+// Cloudflare Workers 설정: Astro가 만든 정적 파일(dist)만 올리는 사이트.
+// 이 파일이 있어야 main이 아닌 브랜치의 미리보기 배포(wrangler versions upload)도 동작한다.
+{
+  "name": "kimminjae-me",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist"
+  }
+}

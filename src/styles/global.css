@@ -212,7 +212,10 @@ a { color: inherit; }
   column-gap: 2.5rem;
 }
 .note-feed > .col-divider { background: var(--border); }
-.list-header:has(+ .note-feed) { max-width: none; }
+/* 제목 아래 선은 아래 내용 폭을 따른다: 카드가 화면 폭으로 깔리는 페이지는 끝까지 */
+.list-header:has(+ .note-feed),
+.list-header:has(+ .curation-grid),
+.list-header:has(+ .project-list) { max-width: none; }
 .note-col { padding: 0; min-width: 0; }
 .note-item { padding: 1.75rem 0; border-bottom: 1px solid var(--border); }
 .note-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }

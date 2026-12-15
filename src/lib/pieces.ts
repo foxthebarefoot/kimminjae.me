@@ -4,7 +4,7 @@ import { thumbSet, type ThumbSet } from './dither';
 
 // 벽에 거는 조각. 컬렉션(형식)과 상관없이 한 가지 모양으로 모은다.
 export type Kind = 'writing' | 'novel' | 'devlog' | 'note' | 'curation' | 'project';
-export type Size = 'L' | 'M' | 'N' | 'T' | 'CL' | 'C' | 'Q' | 'S';
+export type Size = 'L' | 'M' | 'N' | 'P' | 'T' | 'CL' | 'C' | 'Q' | 'S';
 
 export interface Piece {
   kind: Kind;
@@ -182,10 +182,10 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
     // 맨 뒤 종이는 출발점(가장 오래된 것). 그게 썸네일을 가졌으면 모서리로 보인다.
     const origin = rest[0];
     let size: Size;
-    if (g.length > 1) size = top.kind === 'devlog' || top.kind === 'curation' ? 'T' : 'L';
+    if (g.length > 1) size = top.kind === 'devlog' ? 'M' : top.kind === 'curation' ? 'T' : 'L';
     else if (top.kind === 'writing' || top.kind === 'novel') size = 'M';
-    else if (top.kind === 'note') size = 'N';
-    else if (top.kind === 'devlog') size = 'T';
+    else if (top.kind === 'note') size = 'P';
+    else if (top.kind === 'devlog') size = 'M';
     else if (top.kind === 'curation') size = top.thumb ? 'C' : 'Q';
     else size = 'Q';
     const label = g.length > 1
@@ -246,8 +246,8 @@ export interface Filler { bp: 'm' | 'd'; box: Box; mark: 'reg' | 'plus' }
 
 const SPANS: Record<'m' | 'd', Record<Size, [number, number]>> = {
   // [가로 칸, 세로 줄]
-  m: { L: [4, 4], M: [4, 3], N: [4, 3], T: [2, 4], CL: [4, 7], C: [2, 4], Q: [2, 3], S: [2, 2] },
-  d: { L: [6, 5], M: [6, 3], N: [6, 2], T: [3, 4], CL: [6, 7], C: [3, 5], Q: [3, 2], S: [3, 2] },
+  m: { L: [4, 4], M: [4, 3], N: [4, 3], P: [2, 3], T: [2, 4], CL: [4, 7], C: [2, 4], Q: [2, 3], S: [2, 2] },
+  d: { L: [6, 5], M: [6, 3], N: [6, 2], P: [3, 3], T: [3, 4], CL: [6, 9], C: [3, 5], Q: [3, 2], S: [3, 2] },
 };
 const COLS = { m: 6, d: 12 };
 
@@ -277,10 +277,15 @@ function pack(sizes: Size[], bp: 'm' | 'd') {
     if (up1 && placed.some((p) => p.s === s && p.b.c === b.c && p.b.r + p.b.h === up1.b.r)) return true;
     return false;
   };
+  // 넓은 조각(한 줄의 절반보다 넓은 것)은 왼쪽·오른쪽을 번갈아 붙인다. 늘 왼쪽에만 붙으면 단조로워서.
+  let wideCount = 0;
   const boxes: Box[] = sizes.map((s) => {
     const [w, h] = SPANS[bp][s];
+    const fromRight = w > cols / 2 && wideCount++ % 2 === 1;
+    const starts = [...Array(cols - w + 1).keys()];
+    if (fromRight) starts.reverse();
     for (let r = 0; ; r++) {
-      for (let c = 0; c + w <= cols; c++) {
+      for (const c of starts) {
         let ok = true;
         for (let rr = r; rr < r + h && ok; rr++) for (let cc = c; cc < c + w && ok; cc++) if (!free(rr, cc)) ok = false;
         if (!ok) continue;

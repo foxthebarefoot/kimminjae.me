@@ -114,6 +114,7 @@ a { color: inherit; }
 .tile-text.serif { font-family: var(--serif); }
 .size-L .tile-text { -webkit-line-clamp: 8; }
 .size-M .tile-text { -webkit-line-clamp: 5; }
+.size-P .tile-line { -webkit-line-clamp: 4; }
 .tile-line {
   font-size: 13.5px;
   line-height: 1.65;
@@ -143,10 +144,10 @@ a { color: inherit; }
 }
 .tile-log .log-comment { color: var(--text-3); }
 .curation-thumb { width: 224px; height: 224px; margin: 0.5rem 0 1rem; }
-/* 데스크탑: 카드·시트는 224 원본을 1배로, 큰 카드는 168을 2배로 (점이 모바일보다 한 단계 촘촘) */
+/* 데스크탑: 카드·시트는 224 원본을 1배로, 큰 카드는 같은 224를 2배로 */
 .tile-pic { display: block; }
 .tile-thumb { width: 224px; height: 224px; max-width: 100%; object-fit: none; }
-.size-CL .tile-thumb { width: 336px; height: 336px; object-fit: fill; }
+.size-CL .tile-thumb { width: 448px; height: 448px; object-fit: fill; }
 
 /* ── 다른 페이지에서 쓰는 작은 조각들 ── */
 .col-divider { background: var(--border); }

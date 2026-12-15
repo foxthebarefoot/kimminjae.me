@@ -1,70 +1,52 @@
 ---
+import { getCollection } from 'astro:content';
 import { labels } from '../lib/labels';
 
 interface Props {
+  activeNav?: string;
+  lang?: 'ko' | 'en';
+  // 예전 잡지 마스트헤드에서 쓰던 값. 호출하는 쪽과의 호환을 위해 받기만 한다.
   subtitle?: string;
   volume?: string;
   date?: string;
-  activeNav?: string;
-  lang?: 'ko' | 'en';
 }
 
-const {
-  subtitle = '',
-  volume = 'Vol.01 · No.01',
-  date = new Date().toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long' }),
-  activeNav,
-  lang = 'ko',
-} = Astro.props;
-
+const { activeNav, lang = 'ko' } = Astro.props;
 const L = labels[lang];
-const navItems = [
-  { key: 'all', label: L.nav.all, href: L.navHref.all },
-  { key: 'writing', label: L.nav.writing, href: L.navHref.writing },
-  { key: 'novel', label: L.nav.novel, href: L.navHref.novel },
-  { key: 'dev', label: L.nav.dev, href: L.navHref.dev },
-  { key: 'projects', label: L.nav.projects, href: L.navHref.projects },
-  { key: 'curation', label: L.nav.curation, href: L.navHref.curation },
-  { key: 'notes', label: L.nav.notes, href: L.navHref.notes },
-  { key: 'about', label: L.nav.about, href: L.navHref.about },
-];
 
-// activeNav default = 'all' label
-const activeLabel = activeNav ?? L.nav.all;
+// 글이 없는 섹션은 메뉴에서 숨긴다.
+const has = async (name: 'writing' | 'novel') =>
+  (await getCollection(name, ({ data }: any) => !data.draft)).length > 0;
+const [hasWriting, hasNovel] = await Promise.all([has('writing'), has('novel')]);
+
+const navItems = [
+  hasWriting && { label: L.nav.writing, href: L.navHref.writing },
+  hasNovel && { label: L.nav.novel, href: L.navHref.novel },
+  { label: L.nav.notes, href: L.navHref.notes },
+  { label: L.nav.curation, href: L.navHref.curation },
+  { label: L.nav.dev, href: L.navHref.dev },
+  { label: L.nav.projects, href: L.navHref.projects },
+  { label: L.nav.about, href: L.navHref.about },
+].filter(Boolean) as { label: string; href: string }[];
 ---
 
-<div class="page">
-  <div class="masthead">
-    <div class="masthead-top">
-      <div class="masthead-meta-left">
-        {subtitle}<br />
-
-      </div>
-      <div class="title-wrap">
-        <a href={lang === 'en' ? '/en/' : '/'} class="mag-title">KIMMINJAE</a>
-      </div>
-      <div class="masthead-meta">
-        Inaugural Issue<br />
-        {volume}<br />
-        {date}
-      </div>
-    </div>
-    <nav class="masthead-nav">
-      {navItems.map((item) => (
-        <a
-          href={item.href}
-          class:list={[{ active: item.label === activeLabel }]}
-          {...(lang === 'ko' ? { 'data-ko': item.label } : {})}
-        >{item.label}</a>
-      ))}
-    </nav>
-  </div>
-</div>
+<header class="site-head">
+  <a href={lang === 'en' ? '/en/' : '/'} class="wordmark">kimminjae</a>
+  <nav class="site-nav" aria-label={lang === 'en' ? 'Main' : '주 메뉴'}>
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={[{ active: item.label === activeNav }]}
+        aria-current={item.label === activeNav ? 'page' : undefined}
+        {...(lang === 'ko' ? { 'data-ko': item.label } : {})}
+      >{item.label}</a>
+    ))}
+  </nav>
+</header>
 
 {lang === 'ko' && (
   <script>
     const i18n: Record<string, string> = {
-      '전체': 'All',
       '글': 'Writing',
       '소설': 'Novel',
       '개발': 'Dev',
@@ -76,7 +58,7 @@ const activeLabel = activeNav ?? L.nav.all;
 
     const isKo = navigator.language.startsWith('ko');
     if (!isKo) {
-      document.querySelectorAll<HTMLAnchorElement>('.masthead-nav a[data-ko]').forEach((a) => {
+      document.querySelectorAll<HTMLAnchorElement>('.site-nav a[data-ko]').forEach((a) => {
         const en = i18n[a.dataset.ko!];
         if (en) a.textContent = en;
       });

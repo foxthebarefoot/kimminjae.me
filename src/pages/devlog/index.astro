@@ -17,14 +17,14 @@ const left = devlogs.filter((_, i) => i % 2 === 0);
 const right = devlogs.filter((_, i) => i % 2 === 1);
 ---
 
-<Base title="개발 — KIMMINJAE">
+<Base title="개발 — kimminjae">
   <Masthead activeNav="개발" />
 
   <div class="page">
     <div class="list-header">
       <div class="list-header-title">개발</div>
       <div class="list-header-desc">만들면서 기록하는 것들</div>
-      <div class="list-header-count">{devlogs.length} logs · {projects.length} projects</div>
+      <div class="list-header-count">{devlogs.length} {devlogs.length === 1 ? 'log' : 'logs'} · {projects.length} {projects.length === 1 ? 'project' : 'projects'}</div>
     </div>
 
     {devlogs.length > 0 ? (

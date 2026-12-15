@@ -27,6 +27,8 @@ const novel = defineCollection({
     excerpt: z.string(),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
+    // 같은 대상끼리 묶는 연결 (겹)
+    about: z.string().optional(),
   }),
 });
 
@@ -39,6 +41,8 @@ const writing = defineCollection({
     excerpt: z.string(),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
+    // 같은 대상끼리 묶는 연결 (겹)
+    about: z.string().optional(),
     // review fields
     bookTitle: z.string().optional(),
     bookAuthor: z.string().optional(),
@@ -59,6 +63,8 @@ const devlog = defineCollection({
     })).default([]),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
+    // 같은 대상끼리 묶는 연결 (겹)
+    about: z.string().optional(),
   }),
 });
 
@@ -70,6 +76,8 @@ const curation = defineCollection({
     lang: z.enum(['ko', 'en']).default('ko'),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
+    // 같은 대상끼리 묶는 연결 (겹)
+    about: z.string().optional(),
     note: z.string(),
     // film
     director: z.string().optional(),
@@ -91,6 +99,8 @@ const note = defineCollection({
     tags: z.array(z.string()).default([]),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
+    // 같은 대상끼리 묶는 연결 (겹)
+    about: z.string().optional(),
   }),
 });
 

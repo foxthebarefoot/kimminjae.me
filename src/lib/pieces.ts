@@ -1,0 +1,183 @@
+import { getLocalizedCollection, type Lang } from './i18n';
+import { projects } from '../data/projects';
+import { ditherThumb } from './dither';
+
+// 벽에 거는 조각. 컬렉션(형식)과 상관없이 한 가지 모양으로 모은다.
+export type Kind = 'writing' | 'novel' | 'devlog' | 'note' | 'curation' | 'project';
+export type Size = 'L' | 'M' | 'T' | 'C' | 'Q' | 'S';
+
+export interface Piece {
+  kind: Kind;
+  key: string;
+  title: string;
+  href: string;
+  external?: boolean;
+  date?: Date;
+  about?: string;
+  excerpt?: string;
+  sub?: string;
+  logs?: { text: string; type: string }[];
+  thumb?: string | null;
+}
+
+export interface Tile {
+  top: Piece;
+  /** 실제 겹 수 (벽에는 최대 3장만 그린다) */
+  count: number;
+  /** 뒤에 깔 종이 장수: 0~2 */
+  under: number;
+  /** 맨 뒤 종이 모서리에 보일 썸네일 */
+  underThumb?: string | null;
+  size: Size;
+  label: string;
+}
+
+const FORM: Record<Lang, Record<Kind, string>> = {
+  ko: { writing: '글', novel: '소설', devlog: '개발', note: '여백', curation: '큐레이션', project: '프로젝트' },
+  en: { writing: 'Writing', novel: 'Novel', devlog: 'Dev', note: 'Margin', curation: 'Curation', project: 'Project' },
+};
+const KO_COUNT = ['', '한 겹', '두 겹', '세 겹', '네 겹', '다섯 겹', '여섯 겹', '일곱 겹', '여덟 겹', '아홉 겹'];
+const RANK: Record<Kind, number> = { writing: 0, novel: 1, devlog: 2, note: 3, curation: 4, project: 5 };
+
+export function formLabel(kind: Kind, lang: Lang) {
+  return FORM[lang][kind];
+}
+
+function countLabel(n: number, lang: Lang) {
+  if (lang === 'en') return n === 1 ? '1 layer' : `${n} layers`;
+  return KO_COUNT[n] ?? `${n}겹`;
+}
+
+function shortDate(d: Date | undefined, lang: Lang) {
+  if (!d) return '';
+  // 올해 것은 연도를 뺀다. 작은 조각에서 라벨이 두 줄로 넘어가지 않게.
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  if (lang === 'en') {
+    return d.toLocaleDateString('en-US', sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  return sameYear ? `${d.getMonth() + 1}. ${d.getDate()}` : `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+}
+
+function stripMarkdown(s: string) {
+  return s
+    .replace(/^---[\s\S]*?---\s*/m, '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^import .*$/gm, '')
+    .replace(/[#*_~`>|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function truncate(s: string, len: number) {
+  if (s.length <= len) return s;
+  return s.slice(0, len).replace(/\s+\S*$/, '') + '…';
+}
+
+const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
+
+export async function getPieces(lang: Lang): Promise<Piece[]> {
+  const [writings, novels, devlogs, curations, notes] = await Promise.all([
+    getLocalizedCollection('writing', lang),
+    getLocalizedCollection('novel', lang),
+    getLocalizedCollection('devlog', lang),
+    getLocalizedCollection('curation', lang),
+    getLocalizedCollection('note', lang),
+  ]);
+
+  const pieces: Piece[] = [];
+
+  for (const e of writings) {
+    pieces.push({
+      kind: 'writing', key: `writing/${e.id}`, title: e.data.title, href: `/writing/${e.id}/`,
+      date: e.data.date, about: e.data.about, excerpt: e.data.excerpt,
+    });
+  }
+  for (const e of novels) {
+    pieces.push({
+      kind: 'novel', key: `novel/${e.id}`, title: e.data.title, href: `/novel/${e.id}/`,
+      date: e.data.date, about: e.data.about ?? e.data.series, excerpt: e.data.excerpt,
+    });
+  }
+  for (const e of devlogs) {
+    pieces.push({
+      kind: 'devlog', key: `devlog/${e.id}`, title: e.data.title, href: `/devlog/${e.id}/`,
+      date: e.data.date, about: e.data.about ?? e.data.project, logs: e.data.logs,
+    });
+  }
+  for (const e of notes) {
+    pieces.push({
+      kind: 'note', key: `note/${e.id}`, title: e.data.title ?? shortDate(e.data.date, lang), href: `/note/${e.id}/`,
+      date: e.data.date, about: e.data.about, excerpt: truncate(stripMarkdown(e.body ?? ''), 220),
+    });
+  }
+  const thumbs = await Promise.all(curations.map((e) => ditherThumb(e.data.url)));
+  curations.forEach((e, i) => {
+    const sub = e.data.type === 'music'
+      ? e.data.artist
+      : e.data.type === 'film'
+        ? [e.data.director, e.data.year].filter(Boolean).join(' · ')
+        : undefined;
+    pieces.push({
+      kind: 'curation', key: `curation/${e.id}`, title: e.data.title.replace(/<[^>]*>/g, ''), href: `/curation/${e.id}/`,
+      date: e.data.date, about: e.data.about, excerpt: truncate(e.data.note.replace(/\s+/g, ' ').trim(), 90),
+      sub, thumb: thumbs[i],
+    });
+  });
+  for (const p of projects) {
+    pieces.push({
+      kind: 'project', key: `project/${p.name}`, title: p.name, href: p.url, external: true,
+      excerpt: lang === 'en' ? p.descEn : p.desc,
+    });
+  }
+  return pieces;
+}
+
+/** 같은 about끼리 한 조각으로 쌓고, 크기를 정하고, 최근 순으로 줄 세운다. */
+export function hang(pieces: Piece[], lang: Lang): Tile[] {
+  const groups = new Map<string, Piece[]>();
+  const singles: Piece[][] = [];
+  for (const p of pieces) {
+    if (p.about) {
+      const k = norm(p.about);
+      groups.set(k, [...(groups.get(k) ?? []), p]);
+    } else {
+      singles.push([p]);
+    }
+  }
+
+  const time = (p: Piece) => p.date?.getTime() ?? 0;
+  const tiles: (Tile & { sortKey: number })[] = [];
+
+  for (const g of [...groups.values(), ...singles]) {
+    const byDate = [...g].sort((a, b) => time(a) - time(b));
+    const top = [...g].sort((a, b) => RANK[a.kind] - RANK[b.kind] || time(b) - time(a))[0];
+    const rest = byDate.filter((p) => p !== top);
+    const under = Math.min(rest.length, 2);
+    // 맨 뒤 종이는 출발점(가장 오래된 것). 그게 썸네일을 가졌으면 모서리로 보인다.
+    const origin = rest[0];
+    let size: Size;
+    if (g.length > 1) size = top.kind === 'devlog' || top.kind === 'curation' ? 'T' : 'L';
+    else if (top.kind === 'writing' || top.kind === 'novel') size = 'M';
+    else if (top.kind === 'note') size = 'M';
+    else if (top.kind === 'devlog') size = 'T';
+    else if (top.kind === 'curation') size = top.thumb ? 'C' : 'Q';
+    else size = 'Q';
+    const label = g.length > 1
+      ? `${formLabel(top.kind, lang)} · ${countLabel(g.length, lang)}`
+      : top.kind === 'project'
+        ? formLabel(top.kind, lang)
+        : `${formLabel(top.kind, lang)} · ${shortDate(top.date, lang)}`;
+    tiles.push({
+      top, count: g.length, under, underThumb: origin?.thumb ?? null, size, label,
+      sortKey: Math.max(...g.map(time)),
+    });
+  }
+
+  tiles.sort((a, b) => b.sortKey - a.sortKey);
+  // 첫 조각은 크게: 시선이 들어오는 입구.
+  const firstBig = tiles.findIndex((t) => t.size === 'L' || t.size === 'M');
+  if (firstBig > 0) tiles.unshift(...tiles.splice(firstBig, 1));
+  return tiles;
+}

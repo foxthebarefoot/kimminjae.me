@@ -30,7 +30,7 @@ export const labels: Record<Lang, Dict> = {
     listHeader: {
       curationTitle: '큐레이션',
       curationDesc: '영화, 음악, 아이템 — 일상의 취향들',
-      curationCount: (n) => `${n} items`,
+      curationCount: (n) => `${n} ${n === 1 ? "item" : "items"}`,
     },
   },
   en: {
@@ -54,7 +54,7 @@ export const labels: Record<Lang, Dict> = {
     listHeader: {
       curationTitle: 'Curation',
       curationDesc: 'Films, music, items — daily tastes',
-      curationCount: (n) => `${n} items`,
+      curationCount: (n) => `${n} ${n === 1 ? "item" : "items"}`,
     },
   },
 };

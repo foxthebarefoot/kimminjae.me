@@ -23,14 +23,14 @@ const leftCol = rendered.slice(0, mid);
 const rightCol = rendered.slice(mid);
 ---
 
-<Base title="여백 — KIMMINJAE">
+<Base title="여백 — kimminjae">
   <Masthead activeNav="여백" />
 
   <div class="page">
     <div class="list-header">
       <div class="list-header-title">여백</div>
       <div class="list-header-desc">짧은 생각, 메모, 단상</div>
-      <div class="list-header-count">{notes.length} notes</div>
+      <div class="list-header-count">{notes.length} {notes.length === 1 ? 'note' : 'notes'}</div>
     </div>
 
     {rendered.length > 0 ? (

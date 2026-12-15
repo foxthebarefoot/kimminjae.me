@@ -1,0 +1,75 @@
+---
+import type { Lang } from '../lib/i18n';
+import { getPieces, hang } from '../lib/pieces';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'ko' } = Astro.props;
+const tiles = hang(await getPieces(lang), lang);
+---
+
+<main class="wall" aria-label={lang === 'en' ? 'Wall' : '벽'}>
+  {tiles.map((t) => {
+    const p = t.top;
+    const ext = p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+    return (
+      <a class:list={['tile', `size-${t.size}`, `u${t.under}`, `kind-${p.kind}`]} href={p.href} {...ext}>
+        {t.under >= 2 && (
+          <span class="sheet sheet-back" aria-hidden="true">
+            {t.underThumb && <img class="px" src={t.underThumb} width="112" height="112" alt="" decoding="async" />}
+          </span>
+        )}
+        {t.under >= 1 && (
+          <span class="sheet sheet-mid" aria-hidden="true">
+            {t.under === 1 && t.underThumb && <img class="px" src={t.underThumb} width="112" height="112" alt="" decoding="async" />}
+          </span>
+        )}
+        <span class="sheet sheet-top">
+          <span class="tile-label">{t.label}</span>
+
+          {(p.kind === 'writing' || p.kind === 'novel') && (
+            <>
+              <span class="tile-title serif" set:html={p.title} />
+              {p.excerpt && <span class="tile-text serif">{p.excerpt}</span>}
+            </>
+          )}
+
+          {p.kind === 'note' && (
+            <>
+              <span class="tile-title">{p.title}</span>
+              {p.excerpt && <span class="tile-text">{p.excerpt}</span>}
+            </>
+          )}
+
+          {p.kind === 'devlog' && (
+            <>
+              <span class="tile-title">{p.title}</span>
+              {p.logs && p.logs.length > 0 && (
+                <span class="tile-log">
+                  {p.logs.map((l) => <span class:list={[`log-${l.type}`]}>{l.text}</span>)}
+                </span>
+              )}
+            </>
+          )}
+
+          {p.kind === 'curation' && (
+            <>
+              {p.thumb && <img class="px tile-thumb" src={p.thumb} width="112" height="112" alt="" decoding="async" />}
+              <span class="tile-title">{p.title}</span>
+              {p.sub && <span class="tile-sub">{p.sub}</span>}
+            </>
+          )}
+
+          {p.kind === 'project' && (
+            <>
+              <span class="tile-name">{p.title}</span>
+              {p.excerpt && <span class="tile-sub">{p.excerpt}</span>}
+            </>
+          )}
+        </span>
+      </a>
+    );
+  })}
+</main>

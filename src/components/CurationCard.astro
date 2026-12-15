@@ -1,5 +1,5 @@
 ---
-import MediaEmbed from './MediaEmbed.astro';
+import { ditherThumb } from '../lib/dither';
 
 interface Props {
   entry: {
@@ -24,9 +24,10 @@ const { entry, lang = 'ko' } = Astro.props;
 const typeLabel: Record<string, string> = lang === 'en'
   ? { film: 'Film', music: 'Music', item: 'Item' }
   : { film: '영화', music: '음악', item: '아이템' };
-const hasDetail = !!entry.body?.trim();
-const link = hasDetail ? `/curation/${entry.id}/` : null;
-const Tag = link ? 'a' : 'div';
+// 목록에서는 무거운 임베드 대신 1비트 썸네일만. 재생은 상세 페이지에서.
+const link = `/curation/${entry.id}/`;
+const Tag = 'a';
+const thumb = await ditherThumb(entry.data.url);
 ---
 
 <Tag class="curation-card" {...(link ? { href: link, style: 'text-decoration:none;display:block;' } : {})}>
@@ -41,11 +42,11 @@ const Tag = link ? 'a' : 'div';
     </div>
   )}
 
-  {entry.data.type === 'music' && entry.data.url && (
-    <MediaEmbed src={entry.data.url} compact />
+  {entry.data.type === 'music' && thumb && (
+    <img class="px curation-thumb" src={thumb} width="112" height="112" alt="" decoding="async" />
   )}
 
-  {entry.data.type === 'music' && !entry.data.url && (
+  {entry.data.type === 'music' && !thumb && (
     <div class="curation-card-visual">
       <div class="film-inner">
         <div class="film-year">{entry.data.artist}</div>

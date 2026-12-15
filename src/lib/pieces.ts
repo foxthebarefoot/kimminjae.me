@@ -1,6 +1,6 @@
 import { getLocalizedCollection, type Lang } from './i18n';
 import { projects } from '../data/projects';
-import { ditherThumb } from './dither';
+import { thumbSet, type ThumbSet } from './dither';
 
 // 벽에 거는 조각. 컬렉션(형식)과 상관없이 한 가지 모양으로 모은다.
 export type Kind = 'writing' | 'novel' | 'devlog' | 'note' | 'curation' | 'project';
@@ -19,7 +19,7 @@ export interface Piece {
   /** 벽에 거는 한 문장 */
   line?: string;
   logs?: { text: string; type: string }[];
-  thumb?: string | null;
+  thumb?: ThumbSet | null;
   /** 원본 링크 (큐레이션의 유튜브·스포티파이 등) */
   source?: string;
   /** 컬렉션 항목. 시트에서 본문을 렌더링할 때 쓴다 */
@@ -37,7 +37,7 @@ export interface Tile {
   /** 뒤에 깔 종이 장수: 0~2 */
   under: number;
   /** 맨 뒤 종이 모서리에 보일 썸네일 */
-  underThumb?: string | null;
+  underThumb?: ThumbSet | null;
   size: Size;
   label: string;
   /** 같은 실의 조각들, 오래된 순 */
@@ -134,7 +134,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
       sheetId: `p-note-${e.id}`,
     });
   }
-  const thumbs = await Promise.all(curations.map((e) => ditherThumb(e.data.url)));
+  const thumbs = await Promise.all(curations.map((e) => thumbSet(e.id, e.data.url)));
   curations.forEach((e, i) => {
     const sub = e.data.type === 'music'
       ? e.data.artist
@@ -145,6 +145,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
       kind: 'curation', key: `curation/${e.id}`, title: e.data.title.replace(/<[^>]*>/g, ''), href: `/curation/${e.id}/`,
       date: e.data.date, about: e.data.about, excerpt: truncate(e.data.note.replace(/\s+/g, ' ').trim(), 90),
       sub, thumb: thumbs[i], source: e.data.url, entry: e,
+      line: e.data.line ?? firstSentence(e.data.note.replace(/\s+/g, ' ').trim()),
       sheetId: `p-curation-${e.id}`,
     });
   });
@@ -245,8 +246,8 @@ export interface Filler { bp: 'm' | 'd'; box: Box; mark: 'reg' | 'plus' }
 
 const SPANS: Record<'m' | 'd', Record<Size, [number, number]>> = {
   // [가로 칸, 세로 줄]
-  m: { L: [4, 4], M: [4, 3], N: [4, 3], T: [2, 4], CL: [4, 6], C: [2, 4], Q: [2, 3], S: [2, 2] },
-  d: { L: [6, 5], M: [6, 3], N: [6, 2], T: [3, 4], CL: [6, 6], C: [3, 5], Q: [3, 2], S: [3, 2] },
+  m: { L: [4, 4], M: [4, 3], N: [4, 3], T: [2, 4], CL: [4, 7], C: [2, 4], Q: [2, 3], S: [2, 2] },
+  d: { L: [6, 5], M: [6, 3], N: [6, 2], T: [3, 4], CL: [6, 7], C: [3, 5], Q: [3, 2], S: [3, 2] },
 };
 const COLS = { m: 6, d: 12 };
 

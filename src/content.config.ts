@@ -79,6 +79,8 @@ const curation = defineCollection({
     // 같은 대상끼리 묶는 연결 (겹)
     about: z.string().optional(),
     note: z.string(),
+    // 크게 걸릴 때 붙는 한 줄 (감상에서 고른 것). 없으면 첫 문장
+    line: z.string().optional(),
     // film
     director: z.string().optional(),
     year: z.number().optional(),

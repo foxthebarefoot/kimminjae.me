@@ -37,12 +37,12 @@ const closeHref = '#_';
       <a class:list={['tile', `size-${t.size}`, `u${t.under}`, `kind-${p.kind}`]} style={gridVars(placed[i])} href={hrefOf(p, lang)} {...ext}>
         {t.under >= 2 && (
           <span class="sheet sheet-back" aria-hidden="true">
-            {t.underThumb && <img class="px" src={t.underThumb} width="112" height="112" alt="" decoding="async" />}
+            {t.underThumb && <img class="px" src={t.underThumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />}
           </span>
         )}
         {t.under >= 1 && (
           <span class="sheet sheet-mid" aria-hidden="true">
-            {t.under === 1 && t.underThumb && <img class="px" src={t.underThumb} width="112" height="112" alt="" decoding="async" />}
+            {t.under === 1 && t.underThumb && <img class="px" src={t.underThumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />}
           </span>
         )}
         <span class="sheet sheet-top">
@@ -75,9 +75,15 @@ const closeHref = '#_';
 
           {p.kind === 'curation' && (
             <>
-              {p.thumb && <img class="px tile-thumb" src={p.thumb} width="112" height="112" alt="" decoding="async" />}
+              {p.thumb && (
+                <picture class="tile-pic">
+                  <source media="(min-width: 769px)" srcset={t.size === 'CL' ? p.thumb.l : p.thumb.d} />
+                  <img class="px tile-thumb" src={p.thumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />
+                </picture>
+              )}
               <span class="tile-title">{p.title}</span>
               {p.sub && <span class="tile-sub">{p.sub}</span>}
+              {t.size === 'CL' && p.line && <span class="tile-line">{p.line}</span>}
             </>
           )}
 
@@ -113,7 +119,12 @@ const closeHref = '#_';
 
       <h2 class="sheet-title" id={`${p.sheetId}-t`} set:html={p.title} />
       {p.sub && <p class="sheet-sub">{p.sub}</p>}
-      {p.thumb && <img class="px sheet-thumb" src={p.thumb} width="112" height="112" alt="" loading="lazy" decoding="async" />}
+      {p.thumb && (
+        <picture>
+          <source media="(min-width: 769px)" srcset={p.thumb.d} />
+          <img class="px sheet-thumb" src={p.thumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />
+        </picture>
+      )}
 
       {tile.count > 1 && (
         <nav class="sheet-layers" aria-label={en ? 'Layers' : '이 조각의 겹'}>

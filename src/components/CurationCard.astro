@@ -1,5 +1,5 @@
 ---
-import { ditherThumb } from '../lib/dither';
+import { thumbSet } from '../lib/dither';
 
 interface Props {
   entry: {
@@ -27,7 +27,7 @@ const typeLabel: Record<string, string> = lang === 'en'
 // 목록에서는 무거운 임베드 대신 1비트 썸네일만. 재생은 상세 페이지에서.
 const link = `/curation/${entry.id}/`;
 const Tag = 'a';
-const thumb = await ditherThumb(entry.data.url);
+const thumb = await thumbSet(entry.id, entry.data.url);
 ---
 
 <Tag class="curation-card" {...(link ? { href: link, style: 'text-decoration:none;display:block;' } : {})}>
@@ -43,7 +43,10 @@ const thumb = await ditherThumb(entry.data.url);
   )}
 
   {entry.data.type === 'music' && thumb && (
-    <img class="px curation-thumb" src={thumb} width="112" height="112" alt="" decoding="async" />
+    <picture>
+      <source media="(min-width: 769px)" srcset={thumb.d} />
+      <img class="px curation-thumb" src={thumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />
+    </picture>
   )}
 
   {entry.data.type === 'music' && !thumb && (

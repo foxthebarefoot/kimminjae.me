@@ -1,14 +1,24 @@
 import sharp from 'sharp';
 
 // 1비트 디더링 썸네일.
-// 빌드할 때 원본 이미지를 받아 작게 줄이고, 잉크/종이 두 색으로 Floyd–Steinberg 디더링한 뒤
-// data URI로 HTML에 바로 넣는다. 추가 요청 0, 한 장에 1~2KB.
-// 원본을 못 받으면 null을 돌려주고, 조각은 글자만으로 걸린다. 빌드는 절대 실패시키지 않는다.
+// 빌드할 때 원본 이미지를 받아 작게 줄이고, 잉크/종이 두 색으로 Floyd–Steinberg 디더링한다.
+// 결과는 /thumbs/<이름>-<크기>.png 파일로 구워진다 (src/pages/thumbs/[name].png.ts).
+// 모바일과 데스크탑은 점 굵기가 달라 보이도록 크기를 따로 굽는다.
+// 원본을 못 받으면 null. 조각은 글자만으로 걸리고, 빌드는 절대 실패시키지 않는다.
 
 const INK = [17, 17, 17];
 const PAPER = [244, 243, 239];
 
-const cache = new Map<string, Promise<string | null>>();
+/** 굽는 크기(정사각형 한 변, px) */
+export const THUMB_SIZES = {
+  m: 112, // 모바일 작은 카드(1배), 모바일 큰 카드·시트(2배)
+  d: 224, // 데스크탑 카드·시트(1배)
+  l: 168, // 데스크탑 큰 카드(2배)
+} as const;
+export type ThumbSize = keyof typeof THUMB_SIZES;
+
+const sourceCache = new Map<string, Promise<Buffer | null>>();
+const pngCache = new Map<string, Promise<Buffer | null>>();
 
 async function fetchBuffer(url: string, timeoutMs = 8000): Promise<Buffer | null> {
   try {
@@ -20,7 +30,7 @@ async function fetchBuffer(url: string, timeoutMs = 8000): Promise<Buffer | null
   }
 }
 
-export async function ditherBuffer(input: Buffer, w: number, h: number): Promise<string> {
+export async function ditherPng(input: Buffer, w: number, h: number): Promise<Buffer> {
   const { data } = await sharp(input)
     .resize(w, h, { fit: 'cover', position: 'centre' })
     .grayscale()
@@ -51,10 +61,9 @@ export async function ditherBuffer(input: Buffer, w: number, h: number): Promise
     }
   }
 
-  const png = await sharp(out, { raw: { width: w, height: h, channels: 3 } })
+  return sharp(out, { raw: { width: w, height: h, channels: 3 } })
     .png({ palette: true, colours: 2, compressionLevel: 9, effort: 10 })
     .toBuffer();
-  return `data:image/png;base64,${png.toString('base64')}`;
 }
 
 function youtubeId(url: string): string | null {
@@ -64,43 +73,69 @@ function youtubeId(url: string): string | null {
   return m ? m[1] : null;
 }
 
-async function sourceImageUrl(url: string): Promise<string | null> {
+async function sourceImageUrls(url: string): Promise<string[]> {
+  // 유튜브: 큰 판(maxres)이 없으면 중간 판(mq). hq/sd는 위아래 검은 띠가 있어 쓰지 않는다
   const yt = youtubeId(url);
-  if (yt) return `https://i.ytimg.com/vi/${yt}/mqdefault.jpg`;
+  if (yt) return [`https://i.ytimg.com/vi/${yt}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${yt}/mqdefault.jpg`];
   if (/open\.spotify\.com\//.test(url)) {
     try {
       const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`, {
         signal: AbortSignal.timeout(8000),
       });
-      if (!res.ok) return null;
+      if (!res.ok) return [];
       const json = (await res.json()) as { thumbnail_url?: string };
-      return json.thumbnail_url ?? null;
+      return json.thumbnail_url ? [json.thumbnail_url] : [];
     } catch {
-      return null;
+      return [];
     }
   }
-  return null;
+  return [];
 }
 
-/** 링크(유튜브·스포티파이)에서 썸네일을 찾아 1비트로 만든다. 실패하면 null. */
-export function ditherThumb(url: string | undefined, w = 112, h = 112): Promise<string | null> {
+/** 링크의 원본 이미지 (한 번만 받는다) */
+function sourceOf(url: string): Promise<Buffer | null> {
+  if (!sourceCache.has(url)) {
+    sourceCache.set(
+      url,
+      (async () => {
+        for (const src of await sourceImageUrls(url)) {
+          const buf = await fetchBuffer(src);
+          if (buf) return buf;
+        }
+        return null;
+      })(),
+    );
+  }
+  return sourceCache.get(url)!;
+}
+
+/** 링크(유튜브·스포티파이)에서 썸네일을 찾아 1비트 PNG로. 실패하면 null. */
+export function thumbPng(url: string | undefined, size: ThumbSize): Promise<Buffer | null> {
   if (!url) return Promise.resolve(null);
-  const key = `${url}|${w}x${h}`;
-  if (!cache.has(key)) {
-    cache.set(
+  const key = `${url}|${size}`;
+  if (!pngCache.has(key)) {
+    pngCache.set(
       key,
       (async () => {
         try {
-          const src = await sourceImageUrl(url);
-          if (!src) return null;
-          const buf = await fetchBuffer(src);
+          const buf = await sourceOf(url);
           if (!buf) return null;
-          return await ditherBuffer(buf, w, h);
+          const n = THUMB_SIZES[size];
+          return await ditherPng(buf, n, n);
         } catch {
           return null;
         }
       })(),
     );
   }
-  return cache.get(key)!;
+  return pngCache.get(key)!;
+}
+
+export interface ThumbSet { m: string; d: string; l: string }
+
+/** 구운 썸네일 주소 세 벌. 원본을 못 받았으면 null */
+export async function thumbSet(id: string, url: string | undefined): Promise<ThumbSet | null> {
+  const ok = await thumbPng(url, 'm');
+  if (!ok) return null;
+  return { m: `/thumbs/${id}-m.png`, d: `/thumbs/${id}-d.png`, l: `/thumbs/${id}-l.png` };
 }

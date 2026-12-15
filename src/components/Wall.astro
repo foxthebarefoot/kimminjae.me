@@ -105,23 +105,6 @@ const closeHref = '#_';
       {p.sub && <p class="sheet-sub">{p.sub}</p>}
       {p.thumb && <img class="px sheet-thumb" src={p.thumb} width="112" height="112" alt="" loading="lazy" decoding="async" />}
 
-      <div class="post-body">
-        {p.kind === 'curation' && !hasBody && p.entry?.data.note && (
-          <p style="white-space: pre-line">{p.entry.data.note.trim()}</p>
-        )}
-        {p.kind === 'devlog' && p.logs && p.logs.length > 0 && (
-          <div class="dev-log">
-            {p.logs.map((l, i) => (
-              <>
-                <span class:list={[{ cm: l.type === 'comment', kw: l.type === 'keyword' }]}>{l.text}</span>
-                {i < p.logs!.length - 1 && <br />}
-              </>
-            ))}
-          </div>
-        )}
-        {Content && hasBody && <Content />}
-      </div>
-
       {tile.count > 1 && (
         <nav class="sheet-layers" aria-label={en ? 'Layers' : '이 조각의 겹'}>
           <div class="sheet-layers-title">{tile.top.about ?? ''} · {countLabel(tile.count, lang)}</div>
@@ -138,6 +121,13 @@ const closeHref = '#_';
           </ol>
         </nav>
       )}
+      <div class="post-body">
+        {p.kind === 'curation' && !hasBody && p.entry?.data.note && (
+          <p style="white-space: pre-line">{p.entry.data.note.trim()}</p>
+        )}
+        {Content && hasBody && <Content />}
+      </div>
+
 
       <div class="sheet-links">
         <a href={p.href}>{en ? 'Open as page →' : '페이지로 보기 →'}</a>
@@ -146,3 +136,42 @@ const closeHref = '#_';
     </article>
   </div>
 ))}
+
+<script>
+  // 시트는 CSS(:target)만으로 열리고 닫힌다. 이 스크립트는 두 가지만 보탠다.
+  // 1) Esc로 닫기  2) 닫을 때 열기 전 자리로 '되돌아가기' — 닫은 뒤 뒤로가기를 눌러도 시트가 다시 열리지 않게.
+  const sheetOf = (hash: string) => {
+    if (!hash || hash.length < 2) return null;
+    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    return el ? el.closest('.sheet-dialog') : null;
+  };
+
+  // 벽에서 시트(또는 시트 안 각주·다른 겹)로 들어간 깊이를 기록해 둔다
+  let depth = sheetOf(location.hash) ? (history.state?.sheetDepth ?? 0) : 0;
+  addEventListener('hashchange', (e) => {
+    if (!sheetOf(location.hash)) { depth = 0; return; }
+    // 앞뒤로 오간 경우: 그 칸에 적어 둔 깊이를 그대로 쓴다
+    if (typeof history.state?.sheetDepth === 'number') { depth = history.state.sheetDepth; return; }
+    // 새로 들어온 경우: 직전이 시트였으면 한 칸 더, 아니면 1
+    const prevWasSheet = !!sheetOf(new URL(e.oldURL).hash);
+    depth = (prevWasSheet ? depth : 0) + 1;
+    history.replaceState({ ...(history.state ?? {}), sheetDepth: depth }, '');
+  });
+
+  const close = () => {
+    if (!sheetOf(location.hash)) return;
+    const d = history.state?.sheetDepth ?? 0;
+    if (d > 0) history.go(-d);           // 벽에서 열었으면 그만큼 되돌아간다
+    else location.replace('#_');         // 링크로 바로 들어왔으면 기록을 남기지 않고 닫는다
+  };
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a.sheet-close, a.sheet-backdrop');
+    if (!a) return;
+    e.preventDefault();
+    close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+</script>

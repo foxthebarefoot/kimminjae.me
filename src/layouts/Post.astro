@@ -47,10 +47,10 @@ function formatDate(d: Date) {
           </div>
         )}
       </header>
+      {pieceKey && <Layers pieceKey={pieceKey} lang={lang} />}
       <div class="post-body">
         <slot />
       </div>
-      {pieceKey && <Layers pieceKey={pieceKey} lang={lang} />}
     </article>
   </div>
 

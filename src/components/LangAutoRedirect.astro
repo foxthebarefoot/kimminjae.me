@@ -16,12 +16,13 @@ const { currentLang, altHref } = Astro.props;
     const altHref = el.dataset.altHref;
     if (altHref) {
       const globalPref = localStorage.getItem('lang-pref');
+      // #뒤(열려 있던 시트)를 잃지 않게 붙여서 넘긴다
       if (!globalPref) {
         const isKo = navigator.language.startsWith('ko');
-        if (lang === 'ko' && !isKo) location.replace(altHref);
-        else if (lang === 'en' && isKo) location.replace(altHref);
+        if (lang === 'ko' && !isKo) location.replace(altHref + location.hash);
+        else if (lang === 'en' && isKo) location.replace(altHref + location.hash);
       } else if (globalPref !== lang) {
-        location.replace(altHref);
+        location.replace(altHref + location.hash);
       }
     }
   }

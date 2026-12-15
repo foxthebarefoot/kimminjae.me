@@ -146,23 +146,45 @@ const closeHref = '#_';
     return el ? el.closest('.sheet-dialog') : null;
   };
 
-  // 벽에서 시트(또는 시트 안 각주·다른 겹)로 들어간 깊이를 기록해 둔다
-  let depth = sheetOf(location.hash) ? (history.state?.sheetDepth ?? 0) : 0;
+  // 시트(또는 시트 안 각주·다른 겹)로 몇 칸 들어왔는지 기록해 둔다.
+  // direct: 벽을 거치지 않고 시트 주소로 바로 들어온 경우 (공유 링크)
+  let depth = 0;
+  let direct = false;
+  if (sheetOf(location.hash)) {
+    if (typeof history.state?.sheetDepth === 'number') {
+      depth = history.state.sheetDepth;
+      direct = !!history.state.direct;
+    } else {
+      depth = 1;
+      direct = true;
+      history.replaceState({ ...(history.state ?? {}), sheetDepth: 1, direct: true }, '');
+    }
+  }
   addEventListener('hashchange', (e) => {
-    if (!sheetOf(location.hash)) { depth = 0; return; }
-    // 앞뒤로 오간 경우: 그 칸에 적어 둔 깊이를 그대로 쓴다
-    if (typeof history.state?.sheetDepth === 'number') { depth = history.state.sheetDepth; return; }
-    // 새로 들어온 경우: 직전이 시트였으면 한 칸 더, 아니면 1
+    if (!sheetOf(location.hash)) { depth = 0; direct = false; return; }
+    // 앞뒤로 오간 경우: 그 칸에 적어 둔 값을 그대로 쓴다
+    if (typeof history.state?.sheetDepth === 'number') {
+      depth = history.state.sheetDepth;
+      direct = !!history.state.direct;
+      return;
+    }
+    // 새로 들어온 경우: 직전이 시트였으면 한 칸 더, 아니면 벽에서 처음 연 것
     const prevWasSheet = !!sheetOf(new URL(e.oldURL).hash);
     depth = (prevWasSheet ? depth : 0) + 1;
-    history.replaceState({ ...(history.state ?? {}), sheetDepth: depth }, '');
+    if (!prevWasSheet) direct = false;
+    history.replaceState({ ...(history.state ?? {}), sheetDepth: depth, direct }, '');
   });
 
   const close = () => {
     if (!sheetOf(location.hash)) return;
-    const d = history.state?.sheetDepth ?? 0;
-    if (d > 0) history.go(-d);           // 벽에서 열었으면 그만큼 되돌아간다
-    else location.replace('#_');         // 링크로 바로 들어왔으면 기록을 남기지 않고 닫는다
+    if (!direct) { history.go(-depth); return; }       // 벽에서 열었으면 연 만큼 되돌아간다
+    // 공유 링크로 바로 들어왔으면: 첫 시트까지 되돌아간 뒤, 기록을 남기지 않고 닫는다
+    if (depth > 1) {
+      addEventListener('hashchange', () => location.replace('#_'), { once: true });
+      history.go(-(depth - 1));
+    } else {
+      location.replace('#_');
+    }
   };
 
   document.addEventListener('click', (e) => {

@@ -26,7 +26,6 @@ const sheets = await Promise.all(
 );
 
 const closeHref = '#_';
-const isLong = (p: Piece) => p.kind === 'note' || p.kind === 'devlog';
 ---
 
 <main class="wall" aria-label={en ? 'Wall' : '벽'}>
@@ -94,7 +93,7 @@ const isLong = (p: Piece) => p.kind === 'note' || p.kind === 'devlog';
 </main>
 
 {sheets.map(({ p, tile, Content, hasBody }) => (
-  <div class:list={['sheet-dialog', { 'is-long': isLong(p) }]} id={p.sheetId} role="dialog" aria-labelledby={`${p.sheetId}-t`}>
+  <div class="sheet-dialog" id={p.sheetId} role="dialog" aria-labelledby={`${p.sheetId}-t`}>
     <a class="sheet-backdrop" href={closeHref} aria-label={en ? 'Close' : '닫기'}></a>
     <article class="sheet-panel">
       <header class="sheet-bar">
@@ -107,7 +106,7 @@ const isLong = (p: Piece) => p.kind === 'note' || p.kind === 'devlog';
       {p.thumb && <img class="px sheet-thumb" src={p.thumb} width="112" height="112" alt="" loading="lazy" decoding="async" />}
 
       <div class="post-body">
-        {p.kind === 'curation' && p.entry?.data.note && (
+        {p.kind === 'curation' && !hasBody && p.entry?.data.note && (
           <p style="white-space: pre-line">{p.entry.data.note.trim()}</p>
         )}
         {p.kind === 'devlog' && p.logs && p.logs.length > 0 && (

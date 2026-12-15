@@ -7,23 +7,25 @@ interface Props {
   backHref: string;
   lang?: 'ko' | 'en';
   altLangHref?: string;
+  /** 글·소설: 이름만 남기고 화면을 덮는 종이 */
+  cover?: boolean;
 }
 
 import Base from './Base.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 
-const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref } = Astro.props;
+const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cover = false } = Astro.props;
 
 function formatDate(d: Date) {
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
 }
 ---
 
-<Base title={`${title} — kimminjae`}>
-  <Masthead />
+<Base title={`${title} — kimminjae`} bodyClass={cover ? 'cover-page' : undefined}>
+  <Masthead minimal={cover} lang={lang} />
 
-  <div class="page">
+  <div class:list={['page', { 'cover-sheet': cover }]}>
     <article class="post">
       <header class="post-header">
         <a class="post-back" href={backHref}>&larr; {backLabel}</a>

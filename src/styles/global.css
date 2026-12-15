@@ -15,6 +15,8 @@
   /* 예전 이름. 라벨에 쓰이던 --mono는 이제 본문 글꼴로, 고정폭은 --code만 */
   --mono:  var(--sans);
   --body:  var(--sans);
+  /* 머리(이름+메뉴) 높이. 시트가 그 아래에서 시작한다 */
+  --head-h: 104px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -306,21 +308,23 @@ a { color: inherit; }
 html:has(.sheet-dialog:target) { overflow: hidden; }
 .sheet-backdrop { position: absolute; inset: 0; background: rgba(17,17,17,0.35); }
 .sheet-panel {
+  /* 여백·큐레이션·개발: 메뉴 아래에서 떠오르는 창. 사방 테두리 */
   position: absolute;
-  left: 0; right: 0; bottom: 0;
+  top: var(--head-h);
+  left: 0; right: 0;
   margin: 0 auto;
+  width: calc(100% - 24px);
   max-width: 720px;
-  max-height: 72vh;
-  max-height: 72dvh;
+  max-height: calc(100vh - var(--head-h) - 12px);
+  max-height: calc(100dvh - var(--head-h) - 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--bg);
-  border-top: 1px solid var(--text);
-  padding: 0 1.5rem 2.5rem;
-  animation: sheet-up 0.22s ease-out;
+  border: 1px solid var(--text);
+  padding: 0 1.5rem 2rem;
+  animation: sheet-up 0.2s ease-out;
 }
-.sheet-dialog.is-long .sheet-panel { max-height: 86vh; max-height: 86dvh; }
-@keyframes sheet-up { from { transform: translateY(32px); } to { transform: none; } }
+@keyframes sheet-up { from { transform: translateY(16px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sheet-panel { animation: none; } }
 .sheet-bar {
   position: sticky; top: 0;
@@ -348,7 +352,20 @@ html:has(.sheet-dialog:target) { overflow: hidden; }
 .sheet-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 1.5rem; }
 .sheet-links a { font-size: 13px; padding: 0.6rem 0; text-decoration: underline; text-underline-offset: 4px; }
 
-/* 글(에세이·소설)은 별도 페이지로: 넘어갈 때 부드럽게 */
+/* 글(에세이·소설): 이름만 남기고 화면을 덮는 종이. 별도 페이지지만 벽 위에 덮인 것처럼 */
+.cover-page { background: #B9B8B4; }
+.cover-page .site-head { padding-bottom: 1rem; }
+.cover-sheet {
+  max-width: none;
+  min-height: 100vh;
+  background: var(--bg);
+  border-top: 1px solid var(--text);
+  padding-top: 2.5rem;
+}
+.cover-sheet .post { margin: 0 auto; }
+.cover-page .site-footer { width: 100%; max-width: none; background: var(--bg); padding-left: 2rem; padding-right: 2rem; margin: 0; border-top-color: var(--border); }
+
+/* 넘어갈 때 부드럽게 */
 @view-transition { navigation: auto; }
 
 /* ── SCROLLBAR ── */
@@ -451,6 +468,9 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .tile-thumb { width: 112px; height: 96px; object-fit: none; }
 
   .list-header-title, .post-title { font-size: 24px; }
-  .sheet-panel { padding: 0 1rem 2rem; }
+  :root { --head-h: 132px; }
+  .sheet-panel { padding: 0 1rem 1.5rem; }
+  .cover-sheet { padding-top: 1.75rem; }
+  .cover-page .site-footer { padding-left: 1rem; padding-right: 1rem; }
   .sheet-title { font-size: 20px; }
 }

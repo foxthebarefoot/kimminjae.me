@@ -4,13 +4,15 @@ import { labels } from '../lib/labels';
 interface Props {
   activeNav?: string;
   lang?: 'ko' | 'en';
+  /** 이름만 (글을 덮는 페이지에서) */
+  minimal?: boolean;
   // 예전 잡지 마스트헤드에서 쓰던 값. 호출하는 쪽과의 호환을 위해 받기만 한다.
   subtitle?: string;
   volume?: string;
   date?: string;
 }
 
-const { activeNav, lang = 'ko' } = Astro.props;
+const { activeNav, lang = 'ko', minimal = false } = Astro.props;
 const L = labels[lang];
 
 // 글이 없는 섹션은 메뉴에서 숨긴다.
@@ -31,7 +33,7 @@ const navItems = [
 
 <header class="site-head">
   <a href={lang === 'en' ? '/en/' : '/'} class="wordmark">kimminjae</a>
-  <nav class="site-nav" aria-label={lang === 'en' ? 'Main' : '주 메뉴'}>
+  {!minimal && <nav class="site-nav" aria-label={lang === 'en' ? 'Main' : '주 메뉴'}>
     {navItems.map((item) => (
       <a
         href={item.href}
@@ -40,7 +42,7 @@ const navItems = [
         {...(lang === 'ko' ? { 'data-ko': item.label } : {})}
       >{item.label}</a>
     ))}
-  </nav>
+  </nav>}
 </header>
 
 {lang === 'ko' && (

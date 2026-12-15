@@ -246,12 +246,13 @@ export interface Filler { bp: 'm' | 'd'; box: Box; mark: 'reg' | 'plus' }
 
 const SPANS: Record<'m' | 'd', Record<Size, [number, number]>> = {
   // [가로 칸, 세로 줄]
-  m: { L: [4, 4], M: [4, 3], N: [4, 3], P: [2, 3], T: [2, 4], CL: [4, 7], C: [2, 4], Q: [2, 3], S: [2, 2] },
+  // 모바일은 눈에 보이는 세 칸 기준: 글(개발 일지 포함) 세 칸, 여백 두 칸, 큐레이션 한 칸 (가장 최근 음악만 두 칸)
+  m: { L: [6, 4], M: [6, 3], N: [6, 3], P: [4, 3], T: [2, 4], CL: [4, 7], C: [2, 4], Q: [2, 3], S: [2, 2] },
   d: { L: [6, 5], M: [6, 3], N: [6, 2], P: [3, 3], T: [3, 4], CL: [6, 9], C: [3, 5], Q: [3, 2], S: [3, 2] },
 };
 const COLS = { m: 6, d: 12 };
 
-function pack(sizes: Size[], bp: 'm' | 'd') {
+function pack(sizes: Size[], bp: 'm' | 'd', tail: boolean[] = []) {
   const cols = COLS[bp];
   const grid: boolean[][] = [];
   const blocked: boolean[][] = []; // 일부러 비워 둔 칸 (장식 자리)
@@ -279,12 +280,14 @@ function pack(sizes: Size[], bp: 'm' | 'd') {
   };
   // 넓은 조각(한 줄의 절반보다 넓은 것)은 왼쪽·오른쪽을 번갈아 붙인다. 늘 왼쪽에만 붙으면 단조로워서.
   let wideCount = 0;
-  const boxes: Box[] = sizes.map((s) => {
+  let lastRow = 0;
+  const boxes: Box[] = sizes.map((s, i) => {
     const [w, h] = SPANS[bp][s];
     const fromRight = w > cols / 2 && wideCount++ % 2 === 1;
     const starts = [...Array(cols - w + 1).keys()];
     if (fromRight) starts.reverse();
-    for (let r = 0; ; r++) {
+    // 맨 끝에 거는 것(프로젝트)은 앞쪽 빈칸으로 끌어올리지 않는다
+    for (let r = tail[i] ? lastRow : 0; ; r++) {
       for (const c of starts) {
         let ok = true;
         for (let rr = r; rr < r + h && ok; rr++) for (let cc = c; cc < c + w && ok; cc++) if (!free(rr, cc)) ok = false;
@@ -294,6 +297,7 @@ function pack(sizes: Size[], bp: 'm' | 'd') {
         if (makesTriple(b, s)) { block(b); continue; }
         take(b);
         placed.push({ b, s });
+        lastRow = Math.max(lastRow, b.r);
         return b;
       }
     }
@@ -320,8 +324,9 @@ function pack(sizes: Size[], bp: 'm' | 'd') {
 
 export function layout(tiles: Tile[]) {
   const sizes = tiles.map((t) => t.size);
-  const m = pack(sizes, 'm');
-  const d = pack(sizes, 'd');
+  const tail = tiles.map((t) => t.top.kind === 'project');
+  const m = pack(sizes, 'm', tail);
+  const d = pack(sizes, 'd', tail);
   const placed: Placed[] = tiles.map((_, i) => ({ m: m.boxes[i], d: d.boxes[i] }));
   return { placed, fillers: [...m.fillers, ...d.fillers] };
 }

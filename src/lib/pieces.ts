@@ -24,6 +24,8 @@ export interface Piece {
   entry?: any;
   /** 시트로 띄울 때의 id. 없으면 페이지로 넘어간다 (글·소설·프로젝트) */
   sheetId?: string;
+  /** 글처럼 읽는 조각: 이름만 남기고 덮는 창으로 */
+  cover?: boolean;
 }
 
 export interface Tile {
@@ -100,19 +102,21 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
     pieces.push({
       kind: 'writing', key: `writing/${e.id}`, title: e.data.title, href: `/writing/${e.id}/`,
       date: e.data.date, about: e.data.about, excerpt: e.data.excerpt, entry: e,
+      sheetId: `p-writing-${e.id}`, cover: true,
     });
   }
   for (const e of novels) {
     pieces.push({
       kind: 'novel', key: `novel/${e.id}`, title: e.data.title, href: `/novel/${e.id}/`,
       date: e.data.date, about: e.data.about ?? e.data.series, excerpt: e.data.excerpt, entry: e,
+      sheetId: `p-novel-${e.id}`, cover: true,
     });
   }
   for (const e of devlogs) {
     pieces.push({
       kind: 'devlog', key: `devlog/${e.id}`, title: e.data.title, href: `/devlog/${e.id}/`,
       date: e.data.date, about: e.data.about ?? e.data.project, logs: e.data.logs, entry: e,
-      // 개발 일지는 글이라 창이 아니라 덮는 페이지로 연다
+      sheetId: `p-devlog-${e.id}`, cover: true,
     });
   }
   for (const e of notes) {

@@ -17,6 +17,8 @@
   --body:  var(--sans);
   /* 머리(이름+메뉴) 높이. 시트가 그 아래에서 시작한다 */
   --head-h: 80px;
+  /* 이름 줄 높이. 글 창은 이름만 남기고 그 아래를 덮는다 */
+  --name-h: 72px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -325,6 +327,20 @@ html:has(.sheet-dialog:target) { overflow: hidden; }
   animation: sheet-up 0.2s ease-out;
 }
 @keyframes sheet-up { from { transform: translateY(16px); } to { transform: none; } }
+
+/* 글·개발 일지: 새 페이지를 연 듯 양옆까지 덮고, 위에는 이름만 남긴다 */
+.sheet-dialog.is-cover .sheet-panel {
+  top: var(--name-h);
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  border-top: 1px solid var(--text);
+  padding: 0 max(1.5rem, calc((100% - 680px) / 2)) 3rem;
+  animation: cover-up 0.28s ease-out;
+}
+html:has(.sheet-dialog.is-cover:target) .site-nav { visibility: hidden; }
+.is-cover .sheet-title { font-size: 28px; margin-top: 1rem; }
 @media (prefers-reduced-motion: reduce) { .sheet-panel { animation: none; } }
 .sheet-bar {
   position: sticky; top: 0;
@@ -472,8 +488,7 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .tile-thumb { width: 112px; height: 96px; object-fit: none; }
 
   .list-header-title, .post-title { font-size: 24px; }
-  :root { --head-h: 108px; }
-  .sheet-panel { bottom: 0; border-bottom: 0; }
+  :root { --head-h: 108px; --name-h: 64px; }
   .sheet-panel { padding: 0 1rem 1.5rem; }
   .cover-sheet { padding-top: 1.75rem; }
   .cover-page .site-footer { padding-left: 1rem; padding-right: 1rem; }

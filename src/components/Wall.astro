@@ -78,7 +78,7 @@ const closeHref = '#_';
               {p.thumb && (
                 <picture class="tile-pic">
                   <source media="(min-width: 769px)" srcset={t.size === 'CL' ? p.thumb.l : p.thumb.d} />
-                  <img class="px tile-thumb" src={p.thumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />
+                  <img class="px tile-thumb" src={t.size === 'CL' ? p.thumb.d : p.thumb.m} width={t.size === 'CL' ? 224 : 112} height={t.size === 'CL' ? 224 : 112} alt="" loading="lazy" decoding="async" />
                 </picture>
               )}
               <span class="tile-title">{p.title}</span>

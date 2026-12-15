@@ -511,7 +511,7 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .size-L { grid-column: span 4; grid-row: span 4; }
   .size-M { grid-column: span 4; grid-row: span 3; }
   /* 모바일은 한 줄 6칸을 반반(3+3) 또는 통째(6)로만 나눈다. 높이가 달라 생기던 구멍을 막는다 */
-  .size-N { grid-column: span 6; grid-row: span 3; }
+  .size-N { grid-column: span 6; grid-row: span 2; }
   .size-T { grid-column: span 3; grid-row: span 4; }
   .size-C { grid-column: span 3; grid-row: span 4; }
   .size-Q { grid-column: span 3; grid-row: span 3; }
@@ -524,7 +524,7 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .size-L .tile-text { -webkit-line-clamp: 6; }
   .size-M .tile-text { -webkit-line-clamp: 4; }
   .tile-name { font-size: 20px; }
-  .tile-line { font-size: 12.5px; -webkit-line-clamp: 3; }
+  .tile-line { font-size: 12.5px; -webkit-line-clamp: 2; }
   .size-N .sheet-top { padding: 14px; }
   .tile-log { font-size: 11px; }
   .tile-thumb { width: 100%; height: 112px; object-fit: none; }

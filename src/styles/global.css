@@ -16,7 +16,7 @@
   --mono:  var(--sans);
   --body:  var(--sans);
   /* 머리(이름+메뉴) 높이. 시트가 그 아래에서 시작한다 */
-  --head-h: 104px;
+  --head-h: 80px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -315,8 +315,8 @@ html:has(.sheet-dialog:target) { overflow: hidden; }
   margin: 0 auto;
   width: calc(100% - 24px);
   max-width: 720px;
-  max-height: calc(100vh - var(--head-h) - 12px);
-  max-height: calc(100dvh - var(--head-h) - 12px);
+  /* 메뉴 바로 아래부터 화면 아래 12px 전까지 늘 채워서 뒤 조각들을 가린다 */
+  bottom: 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--bg);
@@ -472,7 +472,8 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .tile-thumb { width: 112px; height: 96px; object-fit: none; }
 
   .list-header-title, .post-title { font-size: 24px; }
-  :root { --head-h: 132px; }
+  :root { --head-h: 108px; }
+  .sheet-panel { bottom: 0; border-bottom: 0; }
   .sheet-panel { padding: 0 1rem 1.5rem; }
   .cover-sheet { padding-top: 1.75rem; }
   .cover-page .site-footer { padding-left: 1rem; padding-right: 1rem; }

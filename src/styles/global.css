@@ -272,7 +272,8 @@ a { color: inherit; }
   justify-content: center;
 }
 .curation-card-visual .icon { font-size: 28px; opacity: 0.4; }
-.curation-thumb { width: 224px; height: 224px; max-width: 100%; object-fit: fill; }
+/* 칸이 224px보다 좁아도 줄이지 않고 양옆을 잘라 점 굵기를 지킨다 */
+.curation-thumb { width: 224px; height: 224px; max-width: 100%; object-fit: none; }
 .curation-card-title { font-size: 15px; font-weight: 600; line-height: 1.4; }
 .curation-card-sub { font-size: 12px; color: var(--text-3); }
 .curation-card-note {

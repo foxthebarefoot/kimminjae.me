@@ -43,10 +43,8 @@ const thumb = await thumbSet(entry.id, entry.data.url);
   )}
 
   {entry.data.type === 'music' && thumb && (
-    <picture>
-      <source media="(min-width: 769px)" srcset={thumb.d} />
-      <img class="px curation-thumb" src={thumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />
-    </picture>
+    <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->
+    <img class="px curation-thumb" src={thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
   )}
 
   {entry.data.type === 'music' && !thumb && (

@@ -18,7 +18,18 @@ const rendered = await Promise.all(
   })
 );
 
-const mid = Math.ceil(rendered.length / 2);
+// 두 단 높이를 맞춘다: 개수 대신 글 길이로, 최신순은 지키면서 왼쪽 위부터 채우다가
+// 두 단의 긴 쪽이 가장 짧아지는 지점에서 끊는다. (제목·날짜 줄 몫으로 글마다 150자를 더함)
+const weights = rendered.map(({ entry }) => (entry.body ?? '').length + 150);
+const total = weights.reduce((a, b) => a + b, 0);
+let mid = Math.ceil(rendered.length / 2);
+let best = Infinity;
+let acc = 0;
+for (let k = 1; k < rendered.length; k++) {
+  acc += weights[k - 1];
+  const worse = Math.max(acc, total - acc);
+  if (worse < best) { best = worse; mid = k; }
+}
 const leftCol = rendered.slice(0, mid);
 const rightCol = rendered.slice(mid);
 ---

@@ -37,6 +37,8 @@ a { color: inherit; }
 
 /* ── UTILITIES ── */
 .page { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+/* 선과 내용 사이 간격: 제목 아래 선 → 내용, 내용 → 푸터 선을 똑같이 */
+:root { --rule-gap: 1.5rem; }
 
 /* ── HEAD ── */
 .site-head {
@@ -185,10 +187,17 @@ a { color: inherit; }
 .list-header-desc { font-size: 13.5px; color: var(--text-3); margin-top: 0.5rem; }
 .list-header-count { font-size: 11px; color: var(--text-3); margin-top: 0.25rem; }
 
-/* 목록: 한 줄 기둥 */
-.list-grid { display: block; max-width: 680px; }
-.list-grid > .col-divider { display: none; }
-.list-col { display: block; padding: 0 !important; }
+/* 목록: 여백과 같은 두 단 */
+.list-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  column-gap: 2.5rem;
+}
+.list-grid > .col-divider { background: var(--border); }
+/* 오른쪽 단이 비면 세로선도 숨긴다 */
+.list-grid:not(:has(> .list-col:last-child > *)) > .col-divider,
+.note-feed:not(:has(> .note-col:last-child > *)) > .col-divider { visibility: hidden; }
+.list-col { display: block; padding: 0 !important; min-width: 0; }
 .list-entry {
   display: block;
   padding: 1.25rem 0;
@@ -214,8 +223,13 @@ a { color: inherit; }
 .note-feed > .col-divider { background: var(--border); }
 /* 제목 아래 선은 아래 내용 폭을 따른다: 카드가 화면 폭으로 깔리는 페이지는 끝까지 */
 .list-header:has(+ .note-feed),
+.list-header:has(+ .list-grid),
+.list-header:has(+ .about-sheet),
 .list-header:has(+ .curation-grid),
 .list-header:has(+ .project-list) { max-width: none; }
+/* 글 목록의 첫 항목·끝 항목: 선과 글자 사이를 --rule-gap으로, 끝 선은 푸터 선과 겹치지 않게 뺀다 */
+.list-col > .list-entry:first-child, .note-col > .note-item:first-child { padding-top: var(--rule-gap); }
+.list-col > .list-entry:last-child, .note-col > .note-item:last-child { padding-bottom: 0; border-bottom: none; }
 .note-col { padding: 0; min-width: 0; }
 .note-item { padding: 1.75rem 0; border-bottom: 1px solid var(--border); }
 .note-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }
@@ -237,7 +251,7 @@ a { color: inherit; }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 12px;
-  padding-top: 1.5rem;
+  padding-top: var(--rule-gap);
 }
 .curation-card, .project-card {
   display: flex;
@@ -274,18 +288,24 @@ a { color: inherit; }
 .project-card-desc { font-size: 14px; line-height: 1.7; color: var(--text-2); flex: 1; }
 .project-card-url { font-size: 11px; color: var(--text-3); }
 
-/* 소개 */
-.about-wrap { display: block; max-width: 680px; padding: 1.5rem 0; }
-.about-wrap > .col-divider { display: none; }
-.about-main, .about-side { padding: 0; }
-.about-side { margin-top: 2.5rem; }
-.about-name { font-size: 22px; font-weight: 600; margin-bottom: 0.75rem; }
-.about-bio { font-size: 15px; line-height: 1.8; color: var(--text-2); margin-bottom: 2rem; }
-.about-section-label { font-size: 11px; color: var(--text-3); padding-bottom: 0.5rem; border-bottom: 1px solid var(--text); margin-bottom: 0.25rem; }
-.about-links { list-style: none; }
-.about-links li { border-bottom: 1px solid var(--border); }
-.about-links a { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; font-size: 14px; text-decoration: none; }
-.about-links a::after { content: '→'; color: var(--text-3); }
+/* 소개: 왼쪽 이름표, 오른쪽 내용. 줄마다 화면 폭 띠라 짧은 글도 선이 끝까지 간다.
+   오른쪽 칸은 큐레이션 3단의 둘째 카드 왼쪽 선에 맞춘다(1fr : 2fr, 12px) */
+.about-sheet { display: block; }
+.about-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  column-gap: 12px;
+  align-items: baseline;
+  padding: var(--rule-gap) 0;
+  border-bottom: 1px solid var(--border);
+}
+.about-row:last-child { padding-bottom: 0; border-bottom: none; }
+.about-name { font-size: 22px; font-weight: 600; line-height: 1.3; }
+.about-label { font-size: 11px; color: var(--text-3); }
+.about-text { font-size: 15px; line-height: 1.8; color: var(--text-2); }
+.about-links { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+.about-links a { font-size: 15px; line-height: 1.8; text-decoration: none; }
+.about-links a::after { content: ' →'; color: var(--text-3); }
 .about-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* 글 페이지 */
@@ -493,7 +513,7 @@ html:has(.sheet-dialog.is-cover:is(:target, :has(:target))) .site-nav { visibili
   width: calc(100% - 4rem);
   max-width: calc(1100px - 4rem);
   /* 어느 페이지든 위 내용과 푸터 사이를 같은 간격으로 */
-  margin: 4rem auto 0;
+  margin: var(--rule-gap) auto 0;
   padding: 1.25rem 0 2.5rem;
   border-top: 1px solid var(--border-md);
   display: flex;
@@ -514,7 +534,7 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
 @media (max-width: 768px) {
   .page { padding: 0 1rem; }
   .site-head { padding: 1.25rem 1rem 1.5rem; flex-direction: column; }
-  .site-footer { width: calc(100% - 2rem); padding: 1.25rem 0 2rem; margin-top: 3rem; }
+  .site-footer { width: calc(100% - 2rem); padding: 1.25rem 0 2rem; }
 
   .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 8px; }
   .tile { grid-column: var(--mc); grid-row: var(--mr); }
@@ -535,8 +555,13 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .size-CL .tile-thumb { width: 224px; height: 224px; object-fit: fill; }
 
   .list-header-title, .post-title { font-size: 24px; }
-  .note-feed { display: block; }
-  .note-feed > .col-divider { display: none; }
+  .note-feed, .list-grid { display: block; }
+  .note-feed > .col-divider, .list-grid > .col-divider { display: none; }
+  /* 한 단으로 접히면 왼쪽 단 끝 항목도 사이 선이 필요하다 */
+  .note-feed:has(> .note-col:last-child > *) > .note-col:first-child > .note-item:last-child,
+  .list-grid:has(> .list-col:last-child > *) > .list-col:first-child > .list-entry:last-child { padding-bottom: 1.75rem; border-bottom: 1px solid var(--border); }
+  .note-col:last-child > .note-item:first-child, .list-col:last-child > .list-entry:first-child { padding-top: 1.75rem; }
+  .about-row { grid-template-columns: 1fr; row-gap: 0.5rem; }
   :root { --head-h: 108px; --name-h: 64px; }
   .sheet-panel { padding: 0 1rem 1.5rem; }
   .cover-sheet { padding-top: 1.75rem; }

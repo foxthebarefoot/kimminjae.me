@@ -95,6 +95,8 @@ const note = defineCollection({
   loader: loader('src/content/note'),
   schema: z.object({
     title: z.string().optional(),
+    // 벽에 거는 한 문장 (본문에서 고른 것). 없으면 첫 문장을 쓴다
+    line: z.string().optional(),
     lang: z.enum(['ko', 'en']).default('ko'),
     tags: z.array(z.string()).default([]),
     date: z.coerce.date(),

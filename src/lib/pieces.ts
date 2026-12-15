@@ -4,7 +4,7 @@ import { ditherThumb } from './dither';
 
 // 벽에 거는 조각. 컬렉션(형식)과 상관없이 한 가지 모양으로 모은다.
 export type Kind = 'writing' | 'novel' | 'devlog' | 'note' | 'curation' | 'project';
-export type Size = 'L' | 'M' | 'T' | 'C' | 'Q' | 'S';
+export type Size = 'L' | 'M' | 'N' | 'T' | 'C' | 'Q' | 'S';
 
 export interface Piece {
   kind: Kind;
@@ -16,6 +16,8 @@ export interface Piece {
   about?: string;
   excerpt?: string;
   sub?: string;
+  /** 벽에 거는 한 문장 */
+  line?: string;
   logs?: { text: string; type: string }[];
   thumb?: string | null;
   /** 원본 링크 (큐레이션의 유튜브·스포티파이 등) */
@@ -80,6 +82,11 @@ function stripMarkdown(s: string) {
     .trim();
 }
 
+function firstSentence(s: string) {
+  const m = s.match(/^.+?[.?!。](?=\s|$)/);
+  return truncate(m ? m[0] : s, 80);
+}
+
 function truncate(s: string, len: number) {
   if (s.length <= len) return s;
   return s.slice(0, len).replace(/\s+\S*$/, '') + '…';
@@ -123,6 +130,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
     pieces.push({
       kind: 'note', key: `note/${e.id}`, title: e.data.title ?? shortDate(e.data.date, lang), href: `/note/${e.id}/`,
       date: e.data.date, about: e.data.about, excerpt: truncate(stripMarkdown(e.body ?? ''), 220), entry: e,
+      line: e.data.line ?? firstSentence(stripMarkdown(e.body ?? '')),
       sheetId: `p-note-${e.id}`,
     });
   }
@@ -175,7 +183,7 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
     let size: Size;
     if (g.length > 1) size = top.kind === 'devlog' || top.kind === 'curation' ? 'T' : 'L';
     else if (top.kind === 'writing' || top.kind === 'novel') size = 'M';
-    else if (top.kind === 'note') size = 'M';
+    else if (top.kind === 'note') size = 'N';
     else if (top.kind === 'devlog') size = 'T';
     else if (top.kind === 'curation') size = top.thumb ? 'C' : 'Q';
     else size = 'Q';
@@ -191,10 +199,18 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
   }
 
   tiles.sort((a, b) => b.sortKey - a.sortKey);
-  // 첫 조각은 크게: 시선이 들어오는 입구.
-  const firstBig = tiles.findIndex((t) => t.size === 'L' || t.size === 'M');
-  if (firstBig > 0) tiles.unshift(...tiles.splice(firstBig, 1));
-  return tiles;
+
+  // 리듬: 글자 조각 하나, 그림 조각 둘을 번갈아 건다 (각 줄 안에서는 최근 순 유지).
+  // 데스크탑에서 문장 조각(6칸) 하나 = 그림 조각(3칸) 둘이라 한 줄이 딱 맞는다.
+  const pics = tiles.filter((t) => t.size === 'C');
+  const words = tiles.filter((t) => t.size !== 'C' && t.top.kind !== 'project');
+  const tail = tiles.filter((t) => t.top.kind === 'project');
+  const hung: typeof tiles = [];
+  while (words.length || pics.length) {
+    if (words.length) hung.push(words.shift()!);
+    hung.push(...pics.splice(0, 2));
+  }
+  return [...hung, ...tail];
 }
 
 export function shortDateOf(d: Date | undefined, lang: Lang) {

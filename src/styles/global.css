@@ -72,7 +72,6 @@ a { color: inherit; }
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-rows: 64px;
   gap: 12px;
-  padding-bottom: 4rem;
 }
 .tile { position: relative; display: block; text-decoration: none; color: var(--text); word-break: keep-all; }
 .sheet-top > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
@@ -287,7 +286,7 @@ a { color: inherit; }
 .about-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* 글 페이지 */
-.post { max-width: 680px; padding: 0 0 4rem; }
+.post { max-width: 680px; }
 .post-header {
   position: relative;
   padding: 0 0 1.25rem;
@@ -422,7 +421,7 @@ html:has(.sheet-dialog.is-cover:is(:target, :has(:target))) .site-nav { visibili
   border-top: 1px solid var(--text);
   padding-top: 2.5rem;
 }
-.cover-sheet .post { margin: 0 auto; }
+.cover-sheet .post { margin: 0 auto; padding-bottom: 4rem; }
 /* 아래에서 올라와 덮는 느낌 */
 .cover-sheet { animation: cover-up 0.28s ease-out; }
 @keyframes cover-up { from { transform: translateY(40px); } to { transform: none; } }
@@ -490,7 +489,8 @@ html:has(.sheet-dialog.is-cover:is(:target, :has(:target))) .site-nav { visibili
 .site-footer {
   width: calc(100% - 4rem);
   max-width: calc(1100px - 4rem);
-  margin: 0 auto;
+  /* 어느 페이지든 위 내용과 푸터 사이를 같은 간격으로 */
+  margin: 4rem auto 0;
   padding: 1.25rem 0 2.5rem;
   border-top: 1px solid var(--border-md);
   display: flex;
@@ -511,7 +511,7 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
 @media (max-width: 768px) {
   .page { padding: 0 1rem; }
   .site-head { padding: 1.25rem 1rem 1.5rem; flex-direction: column; }
-  .site-footer { width: calc(100% - 2rem); padding: 1.25rem 0 2rem; }
+  .site-footer { width: calc(100% - 2rem); padding: 1.25rem 0 2rem; margin-top: 3rem; }
 
   .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 8px; }
   .tile { grid-column: var(--mc); grid-row: var(--mr); }

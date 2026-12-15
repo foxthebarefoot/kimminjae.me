@@ -11,6 +11,8 @@ interface Props {
   cover?: boolean;
   /** 겹 목록을 붙일 조각 키 (예: devlog/emerciv-sixrules) */
   pieceKey?: string;
+  /** 제목 아래 한 줄 (아티스트 등) */
+  sub?: string;
 }
 
 import Base from './Base.astro';
@@ -18,7 +20,9 @@ import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 import Layers from '../components/Layers.astro';
 
-const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cover = false, pieceKey } = Astro.props;
+const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cover = false, pieceKey, sub } = Astro.props;
+// 왼쪽에 거는 것(큐레이션 이미지)이 있으면 제목·선은 화면 폭, 아래는 두 칸
+const hasMedia = Astro.slots.has('media');
 
 function formatDate(d: Date) {
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
@@ -29,28 +33,41 @@ function formatDate(d: Date) {
   <Masthead minimal={cover} lang={lang} />
 
   <div class:list={['page', { 'cover-sheet': cover }]}>
-    <article class="post">
+    <article class:list={['post', { 'post--media': hasMedia }]}>
       <header class="post-header">
         <a class="post-back" href={backHref}>&larr; {backLabel}</a>
         {kicker && <div class="post-kicker">{kicker}</div>}
         <h1 class="post-title" set:html={title} />
+        {sub && <div class="post-sub">{sub}</div>}
         <div class="post-date">{formatDate(date)}</div>
         {altLangHref && (
           <div class="lang-switch" data-lang={lang} data-alt-href={altLangHref}>
             <span class:list={['lang-opt', { active: lang === 'ko' }]}>
               {lang === 'ko' ? 'KO' : <a href={altLangHref}>KO</a>}
             </span>
-            <span class="lang-sep" />
+            <span class="lang-sep" aria-hidden="true">·</span>
             <span class:list={['lang-opt', { active: lang === 'en' }]}>
               {lang === 'en' ? 'EN' : <a href={altLangHref}>EN</a>}
             </span>
           </div>
         )}
       </header>
-      {pieceKey && <Layers pieceKey={pieceKey} lang={lang} />}
-      <div class="post-body">
-        <slot />
-      </div>
+      {hasMedia ? (
+        <div class="post-split">
+          <div class="post-media"><slot name="media" /></div>
+          <div class="post-text">
+            {pieceKey && <Layers pieceKey={pieceKey} lang={lang} />}
+            <div class="post-body"><slot /></div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {pieceKey && <Layers pieceKey={pieceKey} lang={lang} />}
+          <div class="post-body">
+            <slot />
+          </div>
+        </>
+      )}
     </article>
   </div>
 

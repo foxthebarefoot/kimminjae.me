@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Post from '../../layouts/Post.astro';
-import MediaEmbed from '../../components/MediaEmbed.astro';
+import CurationMedia from '../../components/CurationMedia.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('curation');
@@ -32,7 +32,8 @@ const kicker = (lang === 'en' ? typeLabelEn : typeLabelKo)[entry.data.type] ?? e
   backHref="/curation/"
   lang={lang}
   altLangHref={altLangHref}
+  sub={entry.data.artist ?? (entry.data.director ? `${entry.data.director}${entry.data.year ? `, ${entry.data.year}` : ''}` : undefined)}
 >
-  {entry.data.url && <MediaEmbed src={entry.data.url} />}
+  <CurationMedia slot="media" id={entry.id} url={entry.data.url} title={entry.data.title} artist={entry.data.artist} lang={lang} />
   <Content />
 </Post>

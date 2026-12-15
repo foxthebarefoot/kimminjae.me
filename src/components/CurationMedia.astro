@@ -1,0 +1,80 @@
+---
+// 큐레이션 상세의 왼쪽 칸: 목록 카드와 같은 1비트 썸네일을 크게 건다.
+// 유튜브·스포티파이 플레이어는 '재생'을 누를 때만 그 자리에 연다 (그전엔 색도 로고도 없다).
+import { thumbSet } from '../lib/dither';
+
+interface Props {
+  id: string;
+  url?: string;
+  title: string;
+  artist?: string;
+  lang?: 'ko' | 'en';
+}
+
+const { id, url, title, artist, lang = 'ko' } = Astro.props;
+const thumb = await thumbSet(id, url);
+
+const ytId =
+  url?.match(/youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/)?.[1] ??
+  url?.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/)?.[1];
+const sp = url?.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
+
+const provider = ytId ? 'youtube' : sp ? 'spotify' : null;
+const embed = ytId
+  ? `https://www.youtube.com/embed/${ytId}?autoplay=1`
+  : sp
+    ? `https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator&autoplay=1`
+    : null;
+const siteName = provider === 'youtube' ? 'YouTube' : provider === 'spotify' ? 'Spotify' : null;
+
+const t = lang === 'en'
+  ? { play: 'Play', stop: 'Close player', open: (s: string) => `Open in ${s}` }
+  : { play: '재생', stop: '플레이어 닫기', open: (s: string) => `${s}에서 열기` };
+---
+
+<figure class="cm" data-provider={provider} data-embed={embed}>
+  <div class="cm-frame">
+    {thumb ? (
+      <picture>
+        <source media="(min-width: 769px)" srcset={thumb.l} />
+        <img class="px cm-img" src={thumb.m} width="112" height="112" alt="" decoding="async" />
+      </picture>
+    ) : (
+      <div class="cm-blank">
+        {artist && <div class="film-year">{artist}</div>}
+        <div class="film-name" set:html={title} />
+      </div>
+    )}
+  </div>
+  {url && (
+    <figcaption class="cm-cap">
+      {embed && (
+        <button type="button" class="cm-play" data-play={t.play} data-stop={t.stop}>{t.play}</button>
+      )}
+      <a href={url} target="_blank" rel="noopener noreferrer">{siteName ? t.open(siteName) : url} →</a>
+    </figcaption>
+  )}
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('.cm[data-embed]')) {
+    const btn = fig.querySelector<HTMLButtonElement>('.cm-play');
+    const frame = fig.querySelector<HTMLElement>('.cm-frame');
+    if (!btn || !frame) continue;
+    const still = frame.innerHTML;
+    btn.addEventListener('click', () => {
+      const playing = fig.classList.toggle('is-playing');
+      if (playing) {
+        const f = document.createElement('iframe');
+        f.src = fig.dataset.embed!;
+        f.title = btn.dataset.play!;
+        f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+        f.allowFullscreen = true;
+        frame.replaceChildren(f);
+      } else {
+        frame.innerHTML = still;
+      }
+      btn.textContent = playing ? btn.dataset.stop! : btn.dataset.play!;
+    });
+  }
+</script>

@@ -18,6 +18,12 @@ export interface Piece {
   sub?: string;
   logs?: { text: string; type: string }[];
   thumb?: string | null;
+  /** 원본 링크 (큐레이션의 유튜브·스포티파이 등) */
+  source?: string;
+  /** 컬렉션 항목. 시트에서 본문을 렌더링할 때 쓴다 */
+  entry?: any;
+  /** 시트로 띄울 때의 id. 없으면 페이지로 넘어간다 (글·소설·프로젝트) */
+  sheetId?: string;
 }
 
 export interface Tile {
@@ -30,6 +36,8 @@ export interface Tile {
   underThumb?: string | null;
   size: Size;
   label: string;
+  /** 같은 실의 조각들, 오래된 순 */
+  members: Piece[];
 }
 
 const FORM: Record<Lang, Record<Kind, string>> = {
@@ -91,25 +99,27 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
   for (const e of writings) {
     pieces.push({
       kind: 'writing', key: `writing/${e.id}`, title: e.data.title, href: `/writing/${e.id}/`,
-      date: e.data.date, about: e.data.about, excerpt: e.data.excerpt,
+      date: e.data.date, about: e.data.about, excerpt: e.data.excerpt, entry: e,
     });
   }
   for (const e of novels) {
     pieces.push({
       kind: 'novel', key: `novel/${e.id}`, title: e.data.title, href: `/novel/${e.id}/`,
-      date: e.data.date, about: e.data.about ?? e.data.series, excerpt: e.data.excerpt,
+      date: e.data.date, about: e.data.about ?? e.data.series, excerpt: e.data.excerpt, entry: e,
     });
   }
   for (const e of devlogs) {
     pieces.push({
       kind: 'devlog', key: `devlog/${e.id}`, title: e.data.title, href: `/devlog/${e.id}/`,
-      date: e.data.date, about: e.data.about ?? e.data.project, logs: e.data.logs,
+      date: e.data.date, about: e.data.about ?? e.data.project, logs: e.data.logs, entry: e,
+      sheetId: `p-devlog-${e.id}`,
     });
   }
   for (const e of notes) {
     pieces.push({
       kind: 'note', key: `note/${e.id}`, title: e.data.title ?? shortDate(e.data.date, lang), href: `/note/${e.id}/`,
-      date: e.data.date, about: e.data.about, excerpt: truncate(stripMarkdown(e.body ?? ''), 220),
+      date: e.data.date, about: e.data.about, excerpt: truncate(stripMarkdown(e.body ?? ''), 220), entry: e,
+      sheetId: `p-note-${e.id}`,
     });
   }
   const thumbs = await Promise.all(curations.map((e) => ditherThumb(e.data.url)));
@@ -122,7 +132,8 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
     pieces.push({
       kind: 'curation', key: `curation/${e.id}`, title: e.data.title.replace(/<[^>]*>/g, ''), href: `/curation/${e.id}/`,
       date: e.data.date, about: e.data.about, excerpt: truncate(e.data.note.replace(/\s+/g, ' ').trim(), 90),
-      sub, thumb: thumbs[i],
+      sub, thumb: thumbs[i], source: e.data.url, entry: e,
+      sheetId: `p-curation-${e.id}`,
     });
   });
   for (const p of projects) {
@@ -170,7 +181,7 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
         ? formLabel(top.kind, lang)
         : `${formLabel(top.kind, lang)} · ${shortDate(top.date, lang)}`;
     tiles.push({
-      top, count: g.length, under, underThumb: origin?.thumb ?? null, size, label,
+      top, count: g.length, under, underThumb: origin?.thumb ?? null, size, label, members: byDate,
       sortKey: Math.max(...g.map(time)),
     });
   }
@@ -180,4 +191,14 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
   const firstBig = tiles.findIndex((t) => t.size === 'L' || t.size === 'M');
   if (firstBig > 0) tiles.unshift(...tiles.splice(firstBig, 1));
   return tiles;
+}
+
+export function shortDateOf(d: Date | undefined, lang: Lang) {
+  return shortDate(d, lang);
+}
+export { countLabel };
+
+/** 조각을 누르면 갈 곳: 시트가 있으면 시트, 없으면 페이지 */
+export function hrefOf(p: Piece) {
+  return p.sheetId ? `#${p.sheetId}` : p.href;
 }

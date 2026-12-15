@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import type { Lang } from '../lib/i18n';
-import { getPieces, hang, hrefOf, formLabel, shortDateOf, countLabel, type Piece } from '../lib/pieces';
+import { getPieces, hang, hrefOf, formLabel, shortDateOf, countLabel, layout, gridVars, boxVars, type Piece } from '../lib/pieces';
 
 interface Props {
   lang?: Lang;
@@ -9,6 +9,7 @@ interface Props {
 
 const { lang = 'ko' } = Astro.props;
 const tiles = hang(await getPieces(lang), lang);
+const { placed, fillers } = layout(tiles);
 const en = lang === 'en';
 
 // 벽 위로 띄울 시트: 시트 id가 있는 모든 조각(겹 아래 조각 포함)
@@ -29,11 +30,11 @@ const closeHref = '#_';
 ---
 
 <main class="wall" aria-label={en ? 'Wall' : '벽'}>
-  {tiles.map((t) => {
+  {tiles.map((t, i) => {
     const p = t.top;
     const ext = p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
     return (
-      <a class:list={['tile', `size-${t.size}`, `u${t.under}`, `kind-${p.kind}`]} href={hrefOf(p, lang)} {...ext}>
+      <a class:list={['tile', `size-${t.size}`, `u${t.under}`, `kind-${p.kind}`]} style={gridVars(placed[i])} href={hrefOf(p, lang)} {...ext}>
         {t.under >= 2 && (
           <span class="sheet sheet-back" aria-hidden="true">
             {t.underThumb && <img class="px" src={t.underThumb} width="112" height="112" alt="" decoding="async" />}
@@ -90,6 +91,15 @@ const closeHref = '#_';
       </a>
     );
   })}
+  {fillers.map((f) => (
+    <span class:list={['filler', `filler-${f.bp}`]} style={boxVars(f.box)} aria-hidden="true">
+      {f.mark === 'reg' ? (
+        <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M11 0v22M0 11h22" stroke="currentColor" stroke-width="1"/></svg>
+      ) : (
+        <svg width="9" height="9" viewBox="0 0 9 9"><path d="M4.5 0v9M0 4.5h9" stroke="currentColor" stroke-width="1"/></svg>
+      )}
+    </span>
+  ))}
 </main>
 
 {sheets.map(({ p, tile, Content, hasBody }) => (

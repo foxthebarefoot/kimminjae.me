@@ -71,19 +71,15 @@ a { color: inherit; }
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-rows: 64px;
-  grid-auto-flow: dense;
   gap: 12px;
   padding-bottom: 4rem;
 }
 .tile { position: relative; display: block; text-decoration: none; color: var(--text); word-break: keep-all; }
 .sheet-top > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.size-L { grid-column: span 6; grid-row: span 5; }
-.size-M { grid-column: span 6; grid-row: span 3; }
-.size-N { grid-column: span 6; grid-row: span 2; }
-.size-T { grid-column: span 3; grid-row: span 4; }
-.size-C { grid-column: span 3; grid-row: span 5; }
-.size-Q { grid-column: span 3; grid-row: span 2; }
-.size-S { grid-column: span 3; grid-row: span 2; }
+.tile { grid-column: var(--dc); grid-row: var(--dr); }
+/* 빌드 때 계산한 빈칸에 거는 작은 맞춤 표시 */
+.filler { display: flex; align-items: center; justify-content: center; color: var(--text); opacity: 0.35; grid-column: var(--fc); grid-row: var(--fr); }
+.filler-m { display: none; }
 
 .sheet {
   position: absolute;
@@ -508,14 +504,9 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .site-footer { width: calc(100% - 2rem); padding: 1.25rem 0 2rem; }
 
   .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 8px; }
-  .size-L { grid-column: span 4; grid-row: span 4; }
-  .size-M { grid-column: span 4; grid-row: span 3; }
-  /* 모바일은 한 줄 6칸을 반반(3+3) 또는 통째(6)로만 나눈다. 높이가 달라 생기던 구멍을 막는다 */
-  .size-N { grid-column: span 6; grid-row: span 2; }
-  .size-T { grid-column: span 3; grid-row: span 4; }
-  .size-C { grid-column: span 3; grid-row: span 4; }
-  .size-Q { grid-column: span 3; grid-row: span 3; }
-  .size-S { grid-column: span 2; grid-row: span 2; }
+  .tile { grid-column: var(--mc); grid-row: var(--mr); }
+  .filler-d { display: none; }
+  .filler-m { display: flex; }
   .sheet-top { padding: 10px; gap: 6px; }
   .size-L .sheet-top, .size-M .sheet-top { padding: 14px; }
   .tile-title { font-size: 13.5px; }
@@ -524,10 +515,10 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .size-L .tile-text { -webkit-line-clamp: 6; }
   .size-M .tile-text { -webkit-line-clamp: 4; }
   .tile-name { font-size: 20px; }
-  .tile-line { font-size: 12.5px; -webkit-line-clamp: 2; }
+  .tile-line { font-size: 12.5px; -webkit-line-clamp: 3; }
   .size-N .sheet-top { padding: 14px; }
   .tile-log { font-size: 11px; }
-  .tile-thumb { width: 100%; height: 112px; object-fit: none; }
+  .tile-thumb { width: 100%; height: 96px; object-fit: none; }
 
   .list-header-title, .post-title { font-size: 24px; }
   :root { --head-h: 108px; --name-h: 64px; }

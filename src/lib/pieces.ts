@@ -229,3 +229,75 @@ export async function layersOf(key: string, lang: Lang) {
   const t = tiles.find((x) => x.members.some((m) => m.key === key));
   return t && t.count > 1 ? t : null;
 }
+
+// ── 빌드 때 배치 ──
+// 브라우저(CSS dense)에 맡기면 빈칸이 어디 생길지 모른다.
+// 그래서 모바일(6칸)·데스크탑(12칸) 각각 미리 자리를 정하고, 남는 빈칸에는 작은 장식을 넣는다.
+// 조각 크기는 일부러 섞는다(좁은 카드·넓은 카드). 리듬이 크기 통일보다 중요하다.
+
+export interface Box { c: number; r: number; w: number; h: number }
+export interface Placed { m: Box; d: Box }
+export interface Filler { bp: 'm' | 'd'; box: Box; mark: 'reg' | 'plus' }
+
+const SPANS: Record<'m' | 'd', Record<Size, [number, number]>> = {
+  // [가로 칸, 세로 줄]
+  m: { L: [4, 4], M: [4, 3], N: [4, 3], T: [2, 4], C: [2, 4], Q: [2, 3], S: [2, 2] },
+  d: { L: [6, 5], M: [6, 3], N: [6, 2], T: [3, 4], C: [3, 5], Q: [3, 2], S: [3, 2] },
+};
+const COLS = { m: 6, d: 12 };
+
+function pack(sizes: Size[], bp: 'm' | 'd') {
+  const cols = COLS[bp];
+  const grid: boolean[][] = [];
+  const free = (r: number, c: number) => !(grid[r]?.[c]);
+  const take = (b: Box) => {
+    for (let r = b.r; r < b.r + b.h; r++) {
+      grid[r] ??= [];
+      for (let c = b.c; c < b.c + b.w; c++) grid[r][c] = true;
+    }
+  };
+  const boxes: Box[] = sizes.map((s) => {
+    const [w, h] = SPANS[bp][s];
+    for (let r = 0; ; r++) {
+      for (let c = 0; c + w <= cols; c++) {
+        let ok = true;
+        for (let rr = r; rr < r + h && ok; rr++) for (let cc = c; cc < c + w && ok; cc++) if (!free(rr, cc)) ok = false;
+        if (ok) { const b = { c, r, w, h }; take(b); return b; }
+      }
+    }
+  });
+  // 남은 빈칸을 큰 직사각형부터 묶어서 장식 자리로
+  const rows = Math.max(0, ...boxes.map((b) => b.r + b.h));
+  const fillers: Filler[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (!free(r, c)) continue;
+      let w = 1;
+      while (c + w < cols && free(r, c + w)) w++;
+      let h = 1;
+      while (r + h < rows && [...Array(w)].every((_, i) => free(r + h, c + i))) h++;
+      const box = { c, r, w, h };
+      take(box);
+      fillers.push({ bp, box, mark: w >= 2 && h >= 2 ? 'reg' : 'plus' });
+    }
+  }
+  return { boxes, fillers };
+}
+
+export function layout(tiles: Tile[]) {
+  const sizes = tiles.map((t) => t.size);
+  const m = pack(sizes, 'm');
+  const d = pack(sizes, 'd');
+  const placed: Placed[] = tiles.map((_, i) => ({ m: m.boxes[i], d: d.boxes[i] }));
+  return { placed, fillers: [...m.fillers, ...d.fillers] };
+}
+
+export function gridVars(p: Placed) {
+  const v = (b: Box) => [`${b.c + 1} / span ${b.w}`, `${b.r + 1} / span ${b.h}`];
+  const [mc, mr] = v(p.m);
+  const [dc, dr] = v(p.d);
+  return `--mc:${mc};--mr:${mr};--dc:${dc};--dr:${dr}`;
+}
+export function boxVars(b: Box) {
+  return `--fc:${b.c + 1} / span ${b.w};--fr:${b.r + 1} / span ${b.h}`;
+}

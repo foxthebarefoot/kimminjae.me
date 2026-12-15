@@ -1,4 +1,4 @@
-// 1비트 썸네일을 빌드 때 파일로 굽는다: /thumbs/<큐레이션 id>-<m|d>.png
+// 1비트 썸네일을 빌드 때 파일로 굽는다: /thumbs/<큐레이션 id>-<m|d|l>.png
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import { thumbPng, THUMB_SIZES, type ThumbSize } from '../../lib/dither';

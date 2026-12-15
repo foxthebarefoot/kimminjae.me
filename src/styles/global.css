@@ -144,10 +144,10 @@ a { color: inherit; }
 }
 .tile-log .log-comment { color: var(--text-3); }
 .curation-thumb { width: 224px; height: 224px; margin: 0.5rem 0 1rem; }
-/* 데스크탑: 카드·시트는 224 원본을 1배로, 큰 카드는 같은 224를 2배로 */
+/* 데스크탑: 카드·시트는 224 원본을 1배로, 큰 카드는 448 원본을 1배로 (점 굵기가 모두 같다) */
 .tile-pic { display: block; }
 .tile-thumb { width: 224px; height: 224px; max-width: 100%; object-fit: none; }
-.size-CL .tile-thumb { width: 448px; height: 448px; object-fit: fill; }
+.size-CL .tile-thumb { width: 448px; height: 448px; object-fit: none; }
 
 /* ── 다른 페이지에서 쓰는 작은 조각들 ── */
 .col-divider { background: var(--border); }

@@ -206,9 +206,15 @@ a { color: inherit; }
 .list-entry .dev-log { margin: 0.5rem 0; }
 
 /* 여백 목록 */
-.note-feed { display: block; max-width: 680px; }
-.note-feed > .col-divider { display: none; }
-.note-col { padding: 0; }
+.note-feed {
+  /* 데스크탑: 두 단으로 본문까지 다 보이게 */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  column-gap: 2.5rem;
+}
+.note-feed > .col-divider { background: var(--border); }
+.list-header:has(+ .note-feed) { max-width: none; }
+.note-col { padding: 0; min-width: 0; }
 .note-item { padding: 1.75rem 0; border-bottom: 1px solid var(--border); }
 .note-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }
 .note-date { font-size: 11px; color: var(--text-3); }
@@ -526,6 +532,8 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .size-CL .tile-thumb { width: 224px; height: 224px; object-fit: fill; }
 
   .list-header-title, .post-title { font-size: 24px; }
+  .note-feed { display: block; }
+  .note-feed > .col-divider { display: none; }
   :root { --head-h: 108px; --name-h: 64px; }
   .sheet-panel { padding: 0 1rem 1.5rem; }
   .cover-sheet { padding-top: 1.75rem; }

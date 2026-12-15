@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
 import Footer from '../../components/Footer.astro';
@@ -11,17 +11,16 @@ function formatDate(d: Date) {
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
 }
 
-// 본문 대신 고른 한 문장(line). 없으면 첫 문장
-function firstSentence(body: string) {
-  const plain = body
-    .replace(/^---[\s\S]*?---\s*/m, '')
-    .replace(/\[\^[^\]]*\]/g, '')
-    .replace(/[#*_~`>|]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const m = plain.match(/^.+?[.?!。](?=\s|$)/);
-  return (m ? m[0] : plain).slice(0, 120);
-}
+const rendered = await Promise.all(
+  notes.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  })
+);
+
+const mid = Math.ceil(rendered.length / 2);
+const leftCol = rendered.slice(0, mid);
+const rightCol = rendered.slice(mid);
 ---
 
 <Base title="여백 — kimminjae">
@@ -33,16 +32,59 @@ function firstSentence(body: string) {
       <div class="list-header-count">{notes.length}편</div>
     </div>
 
-    <div class="list-grid">
-      {notes.map((entry) => (
-        <a class="list-entry" href={`/note/${entry.id}/`}>
-          <div class="list-entry-title">{entry.data.title ?? formatDate(entry.data.date)}</div>
-          <div class="list-entry-excerpt">{entry.data.line ?? firstSentence(entry.body ?? '')}</div>
-          <div class="list-entry-meta">{formatDate(entry.data.date)}</div>
-        </a>
-      ))}
-    </div>
+    {rendered.length > 0 ? (
+      <div class="note-feed">
+        <div class="note-col">
+          {leftCol.map(({ entry, Content }) => (
+            <div class="note-item">
+              <div class="note-meta">
+                <span class="note-date">{formatDate(entry.data.date)}</span>
+                {entry.data.tags.length > 0 && (
+                  <span class="note-tags">
+                    {entry.data.tags.map((tag) => <span class="dev-tag">{tag}</span>)}
+                  </span>
+                )}
+              </div>
+              {entry.data.title && (
+                <a class="note-title" href={`/note/${entry.id}/`}>{entry.data.title}</a>
+              )}
+              <div class="note-body">
+                <Content />
+              </div>
+              <a class="note-permalink" href={`/note/${entry.id}/`}>permalink</a>
+            </div>
+          ))}
+        </div>
+        <div class="col-divider" />
+        <div class="note-col">
+          {rightCol.map(({ entry, Content }) => (
+            <div class="note-item">
+              <div class="note-meta">
+                <span class="note-date">{formatDate(entry.data.date)}</span>
+                {entry.data.tags.length > 0 && (
+                  <span class="note-tags">
+                    {entry.data.tags.map((tag) => <span class="dev-tag">{tag}</span>)}
+                  </span>
+                )}
+              </div>
+              {entry.data.title && (
+                <a class="note-title" href={`/note/${entry.id}/`}>{entry.data.title}</a>
+              )}
+              <div class="note-body">
+                <Content />
+              </div>
+              <a class="note-permalink" href={`/note/${entry.id}/`}>permalink</a>
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <div style="padding: 4rem 0; text-align: center;">
+        <div class="list-entry-meta">아직 작성된 여백이 없습니다.</div>
+      </div>
+    )}
   </div>
 
   <Footer />
 </Base>
+

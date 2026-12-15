@@ -24,7 +24,7 @@ const right = devlogs.filter((_, i) => i % 2 === 1);
     <div class="list-header">
       <div class="list-header-title">개발</div>
       <div class="list-header-desc">만들면서 기록하는 것들</div>
-      <div class="list-header-count">{devlogs.length} {devlogs.length === 1 ? 'log' : 'logs'} · {projects.length} {projects.length === 1 ? 'project' : 'projects'}</div>
+      <div class="list-header-count">일지 {devlogs.length}편 · 프로젝트 {projects.length}개</div>
     </div>
 
     {devlogs.length > 0 ? (

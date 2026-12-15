@@ -4,6 +4,8 @@
   "name": "kimminjae-me",
   "compatibility_date": "2026-12-08",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    // 없는 주소는 dist/404.html을 404로 보여준다
+    "not_found_handling": "404-page"
   }
 }

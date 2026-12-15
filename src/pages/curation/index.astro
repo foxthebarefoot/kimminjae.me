@@ -16,7 +16,7 @@ const curations = (await getLocalizedCollection('curation', 'ko'))
   <div class="page">
     <div class="list-header">
       <div class="list-header-title">큐레이션</div>
-      <div class="list-header-count">{curations.length} {curations.length === 1 ? 'item' : 'items'}</div>
+      <div class="list-header-count">{curations.length}점</div>
     </div>
 
     {curations.length > 0 ? (

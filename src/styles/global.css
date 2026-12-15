@@ -143,6 +143,7 @@ a { color: inherit; }
 }
 .tile-log .log-comment { color: var(--text-3); }
 .curation-thumb { width: 224px; height: 224px; margin: 0.5rem 0 1rem; }
+.size-CL .tile-thumb { width: 336px; height: 336px; max-width: 100%; object-fit: fill; }
 .tile-thumb { width: 224px; height: 224px; max-width: 100%; object-fit: cover; }
 
 /* ── 다른 페이지에서 쓰는 작은 조각들 ── */
@@ -519,6 +520,7 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .size-N .sheet-top { padding: 14px; }
   .tile-log { font-size: 11px; }
   .tile-thumb { width: 100%; height: 96px; object-fit: none; }
+  .size-CL .tile-thumb { width: 224px; height: 224px; object-fit: fill; }
 
   .list-header-title, .post-title { font-size: 24px; }
   :root { --head-h: 108px; --name-h: 64px; }

@@ -4,7 +4,7 @@ import { ditherThumb } from './dither';
 
 // 벽에 거는 조각. 컬렉션(형식)과 상관없이 한 가지 모양으로 모은다.
 export type Kind = 'writing' | 'novel' | 'devlog' | 'note' | 'curation' | 'project';
-export type Size = 'L' | 'M' | 'N' | 'T' | 'C' | 'Q' | 'S';
+export type Size = 'L' | 'M' | 'N' | 'T' | 'CL' | 'C' | 'Q' | 'S';
 
 export interface Piece {
   kind: Kind;
@@ -200,10 +200,14 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
 
   tiles.sort((a, b) => b.sortKey - a.sortKey);
 
+  // 가장 최근 음악(그림 있는 큐레이션) 한 장만 크게 건다. 모양은 같고 크기만 다르다.
+  const newestPic = tiles.find((t) => t.size === 'C');
+  if (newestPic) newestPic.size = 'CL';
+
   // 리듬: 글자 조각 하나, 그림 조각 둘을 번갈아 건다 (각 줄 안에서는 최근 순 유지).
   // 데스크탑에서 문장 조각(6칸) 하나 = 그림 조각(3칸) 둘이라 한 줄이 딱 맞는다.
-  const pics = tiles.filter((t) => t.size === 'C');
-  const words = tiles.filter((t) => t.size !== 'C' && t.top.kind !== 'project');
+  const pics = tiles.filter((t) => t.size === 'C' || t.size === 'CL');
+  const words = tiles.filter((t) => t.size !== 'C' && t.size !== 'CL' && t.top.kind !== 'project');
   const tail = tiles.filter((t) => t.top.kind === 'project');
   const hung: typeof tiles = [];
   while (words.length || pics.length) {
@@ -241,20 +245,36 @@ export interface Filler { bp: 'm' | 'd'; box: Box; mark: 'reg' | 'plus' }
 
 const SPANS: Record<'m' | 'd', Record<Size, [number, number]>> = {
   // [가로 칸, 세로 줄]
-  m: { L: [4, 4], M: [4, 3], N: [4, 3], T: [2, 4], C: [2, 4], Q: [2, 3], S: [2, 2] },
-  d: { L: [6, 5], M: [6, 3], N: [6, 2], T: [3, 4], C: [3, 5], Q: [3, 2], S: [3, 2] },
+  m: { L: [4, 4], M: [4, 3], N: [4, 3], T: [2, 4], CL: [4, 6], C: [2, 4], Q: [2, 3], S: [2, 2] },
+  d: { L: [6, 5], M: [6, 3], N: [6, 2], T: [3, 4], CL: [6, 6], C: [3, 5], Q: [3, 2], S: [3, 2] },
 };
 const COLS = { m: 6, d: 12 };
 
 function pack(sizes: Size[], bp: 'm' | 'd') {
   const cols = COLS[bp];
   const grid: boolean[][] = [];
-  const free = (r: number, c: number) => !(grid[r]?.[c]);
+  const blocked: boolean[][] = []; // 일부러 비워 둔 칸 (장식 자리)
+  const free = (r: number, c: number) => !(grid[r]?.[c]) && !(blocked[r]?.[c]);
   const take = (b: Box) => {
     for (let r = b.r; r < b.r + b.h; r++) {
       grid[r] ??= [];
       for (let c = b.c; c < b.c + b.w; c++) grid[r][c] = true;
     }
+  };
+  const block = (b: Box) => {
+    for (let r = b.r; r < b.r + b.h; r++) {
+      blocked[r] ??= [];
+      for (let c = b.c; c < b.c + b.w; c++) blocked[r][c] = true;
+    }
+  };
+  const placed: { b: Box; s: Size }[] = [];
+  // 같은 크기 조각이 가로(같은 줄)나 세로(같은 칸)로 바로 붙어 셋째가 되는지
+  const makesTriple = (b: Box, s: Size) => {
+    const left1 = placed.find((p) => p.s === s && p.b.r === b.r && p.b.c + p.b.w === b.c);
+    if (left1 && placed.some((p) => p.s === s && p.b.r === b.r && p.b.c + p.b.w === left1.b.c)) return true;
+    const up1 = placed.find((p) => p.s === s && p.b.c === b.c && p.b.r + p.b.h === b.r);
+    if (up1 && placed.some((p) => p.s === s && p.b.c === b.c && p.b.r + p.b.h === up1.b.r)) return true;
+    return false;
   };
   const boxes: Box[] = sizes.map((s) => {
     const [w, h] = SPANS[bp][s];
@@ -262,10 +282,18 @@ function pack(sizes: Size[], bp: 'm' | 'd') {
       for (let c = 0; c + w <= cols; c++) {
         let ok = true;
         for (let rr = r; rr < r + h && ok; rr++) for (let cc = c; cc < c + w && ok; cc++) if (!free(rr, cc)) ok = false;
-        if (ok) { const b = { c, r, w, h }; take(b); return b; }
+        if (!ok) continue;
+        const b = { c, r, w, h };
+        // 같은 크기 셋째 자리는 비우고 장식을 건다
+        if (makesTriple(b, s)) { block(b); continue; }
+        take(b);
+        placed.push({ b, s });
+        return b;
       }
     }
   });
+  // 비워 둔 칸도 빈칸으로 돌려 장식 자리 계산에 넣는다
+  for (let r = 0; r < blocked.length; r++) for (let c = 0; c < cols; c++) if (blocked[r]?.[c]) blocked[r][c] = false;
   // 남은 빈칸을 큰 직사각형부터 묶어서 장식 자리로
   const rows = Math.max(0, ...boxes.map((b) => b.r + b.h));
   const fillers: Filler[] = [];

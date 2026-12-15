@@ -25,6 +25,7 @@ const displayTitle = entry.data.title ?? formatDate(entry.data.date);
 ---
 
 <Post
+  pieceKey={`note/${entry.id}`}
   title={displayTitle}
   date={entry.data.date}
   backLabel={lang === 'en' ? 'Margin' : '여백'}

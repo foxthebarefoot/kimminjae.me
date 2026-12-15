@@ -24,6 +24,7 @@ const kicker = (lang === 'en' ? typeLabelEn : typeLabelKo)[entry.data.type] ?? e
 ---
 
 <Post
+  pieceKey={`curation/${entry.id}`}
   title={entry.data.title}
   date={entry.data.date}
   kicker={kicker}

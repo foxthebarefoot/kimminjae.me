@@ -1,0 +1,30 @@
+---
+// 글 페이지 아래에 붙는 '이 글의 겹': 같은 about으로 묶인 조각들, 오래된 순
+import type { Lang } from '../lib/i18n';
+import { layersOf, hrefOf, formLabel, shortDateOf, countLabel } from '../lib/pieces';
+
+interface Props {
+  pieceKey: string;
+  lang?: Lang;
+}
+
+const { pieceKey, lang = 'ko' } = Astro.props;
+const tile = await layersOf(pieceKey, lang);
+---
+
+{tile && (
+  <nav class="sheet-layers" aria-label={lang === 'en' ? 'Layers' : '이 글의 겹'}>
+    <div class="sheet-layers-title">{tile.top.about} · {countLabel(tile.count, lang)}</div>
+    <ol>
+      {tile.members.map((m) => (
+        <li>
+          {m.key === pieceKey ? (
+            <span class="here"><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></span>
+          ) : (
+            <a href={hrefOf(m, lang)}><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

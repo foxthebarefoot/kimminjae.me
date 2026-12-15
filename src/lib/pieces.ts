@@ -112,7 +112,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
     pieces.push({
       kind: 'devlog', key: `devlog/${e.id}`, title: e.data.title, href: `/devlog/${e.id}/`,
       date: e.data.date, about: e.data.about ?? e.data.project, logs: e.data.logs, entry: e,
-      sheetId: `p-devlog-${e.id}`,
+      // 개발 일지는 글이라 창이 아니라 덮는 페이지로 연다
     });
   }
   for (const e of notes) {
@@ -198,7 +198,14 @@ export function shortDateOf(d: Date | undefined, lang: Lang) {
 }
 export { countLabel };
 
-/** 조각을 누르면 갈 곳: 시트가 있으면 시트, 없으면 페이지 */
-export function hrefOf(p: Piece) {
-  return p.sheetId ? `#${p.sheetId}` : p.href;
+/** 조각을 누르면 갈 곳: 시트가 있으면 벽 위 시트, 없으면 페이지 */
+export function hrefOf(p: Piece, lang: Lang = 'ko') {
+  return p.sheetId ? `${lang === 'en' ? '/en/' : '/'}#${p.sheetId}` : p.href;
+}
+
+/** 이 조각이 속한 겹(같은 about). 혼자면 null */
+export async function layersOf(key: string, lang: Lang) {
+  const tiles = hang(await getPieces(lang), lang);
+  const t = tiles.find((x) => x.members.some((m) => m.key === key));
+  return t && t.count > 1 ? t : null;
 }

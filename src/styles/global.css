@@ -363,6 +363,10 @@ html:has(.sheet-dialog:target) { overflow: hidden; }
   padding-top: 2.5rem;
 }
 .cover-sheet .post { margin: 0 auto; }
+/* 아래에서 올라와 덮는 느낌 */
+.cover-sheet { animation: cover-up 0.28s ease-out; }
+@keyframes cover-up { from { transform: translateY(40px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cover-sheet { animation: none; } }
 .cover-page .site-footer { width: 100%; max-width: none; background: var(--bg); padding-left: 2rem; padding-right: 2rem; margin: 0; border-top-color: var(--border); }
 
 /* 넘어갈 때 부드럽게 */

@@ -33,7 +33,7 @@ const closeHref = '#_';
     const p = t.top;
     const ext = p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
     return (
-      <a class:list={['tile', `size-${t.size}`, `u${t.under}`, `kind-${p.kind}`]} href={hrefOf(p)} {...ext}>
+      <a class:list={['tile', `size-${t.size}`, `u${t.under}`, `kind-${p.kind}`]} href={hrefOf(p, lang)} {...ext}>
         {t.under >= 2 && (
           <span class="sheet sheet-back" aria-hidden="true">
             {t.underThumb && <img class="px" src={t.underThumb} width="112" height="112" alt="" decoding="async" />}
@@ -131,7 +131,7 @@ const closeHref = '#_';
                 {m === p ? (
                   <span class="here"><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></span>
                 ) : (
-                  <a href={hrefOf(m)}><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></a>
+                  <a href={hrefOf(m, lang)}><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></a>
                 )}
               </li>
             ))}

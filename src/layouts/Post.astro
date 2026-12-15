@@ -9,13 +9,16 @@ interface Props {
   altLangHref?: string;
   /** 글·소설: 이름만 남기고 화면을 덮는 종이 */
   cover?: boolean;
+  /** 겹 목록을 붙일 조각 키 (예: devlog/emerciv-sixrules) */
+  pieceKey?: string;
 }
 
 import Base from './Base.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
+import Layers from '../components/Layers.astro';
 
-const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cover = false } = Astro.props;
+const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cover = false, pieceKey } = Astro.props;
 
 function formatDate(d: Date) {
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
@@ -47,6 +50,7 @@ function formatDate(d: Date) {
       <div class="post-body">
         <slot />
       </div>
+      {pieceKey && <Layers pieceKey={pieceKey} lang={lang} />}
     </article>
   </div>
 

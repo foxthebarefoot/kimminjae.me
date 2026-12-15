@@ -408,9 +408,10 @@ html:has(.sheet-dialog:is(:target, :has(:target))) { overflow: hidden; }
 }
 @keyframes sheet-up { from { transform: translateY(16px); } to { transform: none; } }
 
-/* 글·개발 일지: 새 페이지를 연 듯 양옆까지 덮고, 위에는 이름만 남긴다 */
+/* 홈에서 연 글·개발 일지: 새 페이지를 연 듯 양옆까지 덮는다.
+   데스크탑은 이름과 메뉴가 한 줄이라 그 줄 아래부터, 모바일은 두 층이라 메뉴 층까지 덮고 이름만 남긴다 */
 .sheet-dialog.is-cover .sheet-panel {
-  top: var(--name-h);
+  top: var(--head-h);
   bottom: 0;
   width: 100%;
   max-width: none;
@@ -419,7 +420,9 @@ html:has(.sheet-dialog:is(:target, :has(:target))) { overflow: hidden; }
   padding: 0 max(1.5rem, calc((100% - 680px) / 2)) 3rem;
   animation: cover-up 0.28s ease-out;
 }
-html:has(.sheet-dialog.is-cover:is(:target, :has(:target))) .site-nav { visibility: hidden; }
+@media (max-width: 768px) {
+  .sheet-dialog.is-cover .sheet-panel { top: var(--name-h); }
+}
 
 /* 데스크탑: 여백·큐레이션 창은 화면 가운데 떠서, 내용만큼만 */
 @media (min-width: 769px) {

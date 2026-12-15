@@ -24,6 +24,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
+  /* 한국어는 어절 단위로 줄바꿈. 긴 URL 같은 것만 예외로 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
   background: var(--bg);
   color: var(--text);
   font-family: var(--body);
@@ -115,8 +118,15 @@ a { color: inherit; }
 .tile-text.serif { font-family: var(--serif); }
 .size-L .tile-text { -webkit-line-clamp: 8; }
 .size-M .tile-text { -webkit-line-clamp: 5; }
-.tile-line { font-size: 17px; font-weight: 500; line-height: 1.55; letter-spacing: -0.01em; text-wrap: pretty; }
-.tile-caption { margin-top: auto; font-size: 12px; color: var(--text-3); }
+.tile-line {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 .tile-sub {
   font-size: 12px;
   line-height: 1.5;
@@ -513,7 +523,7 @@ em, i, cite, .list-entry-title.featured, .about-name { font-style: normal; }
   .size-L .tile-text { -webkit-line-clamp: 6; }
   .size-M .tile-text { -webkit-line-clamp: 4; }
   .tile-name { font-size: 20px; }
-  .tile-line { font-size: 15.5px; }
+  .tile-line { font-size: 12.5px; -webkit-line-clamp: 3; }
   .size-N .sheet-top { padding: 14px; }
   .tile-log { font-size: 11px; }
   .tile-thumb { width: 112px; height: 96px; object-fit: none; }

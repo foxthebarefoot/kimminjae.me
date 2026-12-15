@@ -120,10 +120,8 @@ const closeHref = '#_';
       <h2 class="sheet-title" id={`${p.sheetId}-t`} set:html={p.title} />
       {p.sub && <p class="sheet-sub">{p.sub}</p>}
       {p.thumb && (
-        <picture>
-          <source media="(min-width: 769px)" srcset={p.thumb.d} />
-          <img class="px sheet-thumb" src={p.thumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />
-        </picture>
+        <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->
+        <img class="px sheet-thumb" src={p.thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
       )}
 
       {tile.count > 1 && (

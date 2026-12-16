@@ -14,6 +14,7 @@ export const THUMB_SIZES = {
   m: 112, // 모바일: 작은 카드는 1배, 큰 카드·시트는 2배
   d: 224, // 데스크탑: 카드·시트는 1배
   l: 448, // 데스크탑 큰 카드: 1배 (다른 데스크탑 카드와 점 굵기가 같다)
+  x: 896, // 실험: 고해상도 화면에서 448 자리에 반 크기로 (점이 절반)
 } as const;
 export type ThumbSize = keyof typeof THUMB_SIZES;
 

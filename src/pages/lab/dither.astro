@@ -1,0 +1,42 @@
+---
+// 실험 페이지: 디더링 한 단계 더 세밀하게 (main에 넣지 않음)
+import Base from '../../layouts/Base.astro';
+import { getForm } from '../../lib/content';
+import { thumbPng } from '../../lib/dither';
+
+const items = (await getForm('curation', ({ data }) => !data.draft && data.lang !== 'en'));
+const rows = (await Promise.all(items.map(async (e) => {
+  const sizes = await Promise.all((['d', 'l', 'x'] as const).map((s) => thumbPng(e.data.url, s)));
+  if (!sizes[0]) return null;
+  const kb = sizes.map((b) => (b ? Math.round(b.length / 1024) : 0));
+  return { id: e.id, title: e.data.title.replace(/<[^>]*>/g, ''), kb };
+}))).filter(Boolean) as { id: string; title: string; kb: number[] }[];
+---
+<Base title="디더링 실험">
+  <meta name="robots" content="noindex" slot="head" />
+  <div class="page lab">
+    <p class="cap">왼쪽 = 지금 (448 파일을 448 자리에 1배). 오른쪽 = 896 파일을 같은 448 자리에 (고해상도 화면에서 점이 절반).<br/>
+    아래 줄은 224 자리: 지금(224) / 448 파일을 224 자리에. 화면 배율: <b id="dpr"></b></p>
+    {rows.map((r) => (
+      <section>
+        <div class="cap">{r.title} · 224 {r.kb[0]}KB · 448 {r.kb[1]}KB · 896 {r.kb[2]}KB</div>
+        <div class="pair">
+          <figure><img class="px" src={`/thumbs/${r.id}-l.png`} width="448" height="448" alt="" /><figcaption>지금 448</figcaption></figure>
+          <figure><img class="px" src={`/thumbs/${r.id}-x.png`} width="448" height="448" alt="" /><figcaption>896 → 448 자리</figcaption></figure>
+        </div>
+        <div class="pair">
+          <figure><img class="px" src={`/thumbs/${r.id}-d.png`} width="224" height="224" alt="" /><figcaption>지금 224</figcaption></figure>
+          <figure><img class="px" src={`/thumbs/${r.id}-l.png`} width="224" height="224" alt="" /><figcaption>448 → 224 자리</figcaption></figure>
+        </div>
+      </section>
+    ))}
+  </div>
+  <script>document.getElementById('dpr')!.textContent = String(window.devicePixelRatio);</script>
+</Base>
+<style>
+  .lab section { margin: 2.5rem 0; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .lab .pair { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px; }
+  .lab figure { margin: 0; }
+  .lab img { display: block; image-rendering: pixelated; }
+  .lab figcaption, .lab .cap { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+</style>

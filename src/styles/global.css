@@ -246,6 +246,11 @@ a { color: inherit; }
 .note-body ul, .note-body ol { padding-left: 1.4rem; margin-bottom: 0.9rem; }
 .note-body li { margin-bottom: 0.3rem; }
 .note-body blockquote { border-left: 1px solid var(--text); padding-left: 1rem; margin: 0.9rem 0; color: var(--text-3); }
+/* 목록에서는 문단 두 개까지만. 셋째 덩어리부터 숨기고 '계속 읽기 →'로 페이지에 보낸다 */
+.note-body.is-clipped > :nth-child(n+3) { display: none; }
+.note-body.is-clipped > :nth-child(2) { margin-bottom: 0; }
+.note-more { display: inline-block; font-size: 12px; color: var(--text-3); text-decoration: none; padding: 0.6rem 0; }
+.note-more:hover { color: var(--text); }
 .note-permalink { display: inline-block; font-size: 11px; color: var(--text-3); text-decoration: none; padding: 0.6rem 0; }
 .note-permalink:hover { color: var(--text); }
 
@@ -480,6 +485,25 @@ html:has(.sheet-dialog:is(:target, :has(:target))) { overflow: hidden; }
 .sheet-layers .here { font-weight: 600; }
 .sheet-layers small { font-size: 11px; color: var(--text-3); }
 .sheet-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 1.5rem; }
+.sheet-aside .sheet-links { display: none; }
+/* 한 단일 때는 예전 순서 그대로: 제목·부제 → 이미지 → 글 */
+@media (max-width: 960px) {
+  .sheet-main.has-thumb { display: flex; flex-direction: column; }
+  .sheet-main.has-thumb .sheet-text { display: contents; }
+  .sheet-main.has-thumb .sheet-title { order: 0; }
+  .sheet-main.has-thumb .sheet-sub { order: 1; }
+  .sheet-main.has-thumb .sheet-aside { order: 2; }
+  .sheet-main.has-thumb .sheet-text > :not(.sheet-title, .sheet-sub) { order: 3; }
+}
+/* 데스크탑: 이미지가 있는 시트는 큐레이션 상세처럼 두 단. 이미지·링크는 왼쪽에 머물고 글만 스크롤 */
+@media (min-width: 961px) {
+  .sheet-dialog:not(.is-cover) .sheet-panel:has(.sheet-main.has-thumb) { max-width: 760px; }
+  .sheet-main.has-thumb { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .sheet-main.has-thumb .sheet-aside { position: sticky; top: 4rem; }
+  .sheet-main.has-thumb .sheet-thumb { margin-top: 0.5rem; }
+  .sheet-main.has-thumb .sheet-aside .sheet-links { display: flex; flex-direction: column; gap: 0; margin: -0.75rem 0 0; }
+  .sheet-main.has-thumb .sheet-links-end { display: none; }
+}
 .sheet-links a { font-size: 13px; padding: 0.6rem 0; text-decoration: underline; text-underline-offset: 4px; }
 
 /* 글(에세이·소설): 이름만 남기고 화면을 덮는 종이. 별도 페이지지만 벽 위에 덮인 것처럼 */

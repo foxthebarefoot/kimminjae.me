@@ -117,40 +117,49 @@ const closeHref = '#_';
         <a class="sheet-close" href={closeHref}>{en ? 'Close' : '닫기'}</a>
       </header>
 
-      <h2 class="sheet-title" id={`${p.sheetId}-t`} tabindex="-1" data-sheet-title set:html={p.title} />
-      {p.sub && <p class="sheet-sub">{p.sub}</p>}
-      {p.thumb && (
-        <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->
-        <img class="px sheet-thumb" src={p.thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
-      )}
-
-      {tile.count > 1 && (
-        <nav class="sheet-layers" aria-label={en ? 'Layers' : '이 조각의 겹'}>
-          <div class="sheet-layers-title">{tile.top.about ?? ''} · {countLabel(tile.count, lang)}</div>
-          <ol>
-            {tile.members.map((m) => (
-              <li>
-                {m === p ? (
-                  <span class="here" aria-current="page"><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></span>
-                ) : (
-                  <a href={hrefOf(m, lang)}><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></a>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
-      <div class="post-body">
-        {p.kind === 'curation' && !hasBody && p.entry?.data.note && (
-          <p style="white-space: pre-line">{p.entry.data.note.trim()}</p>
+      <div class:list={['sheet-main', { 'has-thumb': p.thumb }]}>
+        {p.thumb && (
+          <!-- 모바일·데스크탑 모두 224px 판을 1배로. 데스크탑(>960px)은 왼쪽 단에 고정, 글은 오른쪽 단만 -->
+          <div class="sheet-aside">
+            <img class="px sheet-thumb" src={p.thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
+            <div class="sheet-links">
+              <a href={p.href}>{en ? 'Open as page →' : '페이지로 보기 →'}</a>
+              {p.source && <a href={p.source} target="_blank" rel="noopener noreferrer">{en ? 'Listen →' : '들으러 가기 →'}</a>}
+            </div>
+          </div>
         )}
-        {Content && hasBody && <Content />}
-      </div>
+        <div class="sheet-text">
+        <h2 class="sheet-title" id={`${p.sheetId}-t`} tabindex="-1" data-sheet-title set:html={p.title} />
+        {p.sub && <p class="sheet-sub">{p.sub}</p>}
 
-
-      <div class="sheet-links">
-        <a href={p.href}>{en ? 'Open as page →' : '페이지로 보기 →'}</a>
-        {p.source && <a href={p.source} target="_blank" rel="noopener noreferrer">{en ? 'Listen →' : '들으러 가기 →'}</a>}
+        {tile.count > 1 && (
+          <nav class="sheet-layers" aria-label={en ? 'Layers' : '이 조각의 겹'}>
+            <div class="sheet-layers-title">{tile.top.about ?? ''} · {countLabel(tile.count, lang)}</div>
+            <ol>
+              {tile.members.map((m) => (
+                <li>
+                  {m === p ? (
+                    <span class="here" aria-current="page"><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></span>
+                  ) : (
+                    <a href={hrefOf(m, lang)}><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <div class="post-body">
+          {p.kind === 'curation' && !hasBody && p.entry?.data.note && (
+            <p style="white-space: pre-line">{p.entry.data.note.trim()}</p>
+          )}
+          {Content && hasBody && <Content />}
+        </div>
+        <!-- 좁은 화면(한 단)에서는 링크가 지금처럼 글 맨 아래. 두 단일 땐 왼쪽 이미지 아래 것만 보인다 -->
+        <div class="sheet-links sheet-links-end">
+          <a href={p.href}>{en ? 'Open as page →' : '페이지로 보기 →'}</a>
+          {p.source && <a href={p.source} target="_blank" rel="noopener noreferrer">{en ? 'Listen →' : '들으러 가기 →'}</a>}
+        </div>
+        </div>
       </div>
     </article>
   </div>

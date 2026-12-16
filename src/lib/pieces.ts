@@ -136,11 +136,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
   }
   const thumbs = await Promise.all(curations.map((e) => thumbSet(e.id, e.data.url)));
   curations.forEach((e, i) => {
-    const sub = e.data.type === 'music'
-      ? e.data.artist
-      : e.data.type === 'film'
-        ? [e.data.director, e.data.year].filter(Boolean).join(' · ')
-        : undefined;
+    const sub = [e.data.by, e.data.year].filter(Boolean).join(' · ') || undefined;
     pieces.push({
       kind: 'curation', key: `curation/${e.id}`, title: e.data.title.replace(/<[^>]*>/g, ''), href: `/curation/${e.id}/`,
       date: e.data.date, about: e.data.about, excerpt: truncate(e.data.note.replace(/\s+/g, ' ').trim(), 90),

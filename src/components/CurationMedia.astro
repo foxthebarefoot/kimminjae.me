@@ -7,11 +7,11 @@ interface Props {
   id: string;
   url?: string;
   title: string;
-  artist?: string;
+  by?: string;
   lang?: 'ko' | 'en';
 }
 
-const { id, url, title, artist, lang = 'ko' } = Astro.props;
+const { id, url, title, by, lang = 'ko' } = Astro.props;
 const thumb = await thumbSet(id, url);
 
 const ytId =
@@ -41,7 +41,7 @@ const t = lang === 'en'
       </picture>
     ) : (
       <div class="cm-blank">
-        {artist && <div class="film-year">{artist}</div>}
+        {by && <div class="film-year">{by}</div>}
         <div class="film-name" set:html={title} />
       </div>
     )}

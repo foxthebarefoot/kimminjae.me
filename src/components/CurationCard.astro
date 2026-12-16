@@ -8,11 +8,8 @@ interface Props {
     data: {
       title: string;
       type: 'film' | 'music' | 'item';
-      director?: string;
+      by?: string;
       year?: number;
-      artist?: string;
-      album?: string;
-      icon?: string;
       note: string;
       url?: string;
     };
@@ -28,42 +25,25 @@ const typeLabel: Record<string, string> = lang === 'en'
 const link = `/curation/${entry.id}/`;
 const Tag = 'a';
 const thumb = await thumbSet(entry.id, entry.data.url);
+const sub = [entry.data.by, entry.data.year].filter(Boolean).join(' · ');
 ---
 
 <Tag class="curation-card" {...(link ? { href: link, style: 'text-decoration:none;display:block;' } : {})}>
   <div class="curation-card-type">{typeLabel[entry.data.type] ?? entry.data.type}</div>
 
-  {entry.data.type === 'film' && (
+  {thumb ? (
+    <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->
+    <img class="px curation-thumb" src={thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
+  ) : (
     <div class="curation-card-visual">
       <div class="film-inner">
-        <div class="film-year">{entry.data.director?.toUpperCase()} · {entry.data.year}</div>
+        {sub && <div class="film-year">{sub}</div>}
         <div class="film-name" set:html={entry.data.title} />
       </div>
     </div>
   )}
 
-  {entry.data.type === 'music' && thumb && (
-    <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->
-    <img class="px curation-thumb" src={thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
-  )}
-
-  {entry.data.type === 'music' && !thumb && (
-    <div class="curation-card-visual">
-      <div class="film-inner">
-        <div class="film-year">{entry.data.artist}</div>
-        <div class="film-name">{entry.data.title}</div>
-      </div>
-    </div>
-  )}
-
-  {entry.data.type === 'item' && (
-    <div class="curation-card-visual">
-      <div class="icon">{entry.data.icon ?? '·'}</div>
-    </div>
-  )}
-
   <div class="curation-card-title" set:html={entry.data.title} />
-  {entry.data.artist && <div class="curation-card-sub">{entry.data.artist}</div>}
-  {entry.data.director && <div class="curation-card-sub">{entry.data.director}, {entry.data.year}</div>}
+  {sub && <div class="curation-card-sub">{sub}</div>}
   <div class="curation-card-note">{entry.data.note}</div>
 </Tag>

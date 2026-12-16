@@ -81,15 +81,11 @@ const curation = defineCollection({
     note: z.string(),
     // 크게 걸릴 때 붙는 한 줄 (감상에서 고른 것). 없으면 첫 문장
     line: z.string().optional(),
-    // film
-    director: z.string().optional(),
+    // 만든 이: 음악 아티스트, 영화 감독, 물건 제조사
+    by: z.string().optional(),
     year: z.number().optional(),
-    // music
-    artist: z.string().optional(),
-    album: z.string().optional(),
+    // Spotify·YouTube·상품 페이지. 있으면 점묘 이미지
     url: z.string().optional(),
-    // item
-    icon: z.string().optional(),
   }),
 });
 

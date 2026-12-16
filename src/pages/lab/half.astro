@@ -9,17 +9,31 @@ const ok = (await Promise.all(items.map(async (e) => ((await thumbPng(e.data.url
 // [파일, 거는 자리(CSS px)]
 const half: [string, number][] = [['d', 112], ['d15', 168], ['l', 224], ['l15', 336], ['x', 448]];
 const one: [string, number][] = [['m', 112], ['d', 224], ['l', 448]];
-const px: Record<string, number> = { m: 112, d: 224, l: 448, d15: 336, l15: 672, x: 896 };
+const px: Record<string, number> = { m: 112, d: 224, l: 448, m15: 168, d15: 336, l15: 672, x: 896 };
+// 배율별로 반드시 이 판을 쓰게: media 조건은 힌트가 아니라 규칙이라 캐시된 다른 판으로 바꾸지 않는다
+const sets: [number, string, string, string][] = [[112, 'm', 'm15', 'd'], [224, 'd', 'd15', 'l'], [448, 'l', 'l15', 'x']];
 ---
 <Base title="점묘 0.5배 실험">
   <div class="page lab">
-    <p class="cap">화면 배율 <b id="dpr"></b>. 배율 2(맥북 레티나, 확대 100%)에서 보면 위 줄의 점이 화면 픽셀 하나. 아래 줄은 지금 방식(1배).</p>
+    <p class="cap">화면 배율 <b id="dpr"></b>. 배율 2(맥북 레티나, 확대 100%)에서 보면 위 줄의 점이 화면 픽셀 하나. 가운데 줄은 화면 배율에 맞는 판을 골라 거는 방식(1 → 1배 판, 1.5 → 1.5배 판, 2 → 2배 판). 아래 줄은 지금 방식(1배).</p>
     {ok.map((e) => (
       <section>
         <div class="cap">{e.data.title.replace(/<[^>]*>/g, '')}</div>
         <div class="row">
           {half.map(([k, w]) => (
             <figure><img class="px" src={`/thumbs/${e.id}-${k}.png`} width={w} height={w} alt="" /><figcaption>{px[k]} → {w} 자리 (0.5배)</figcaption></figure>
+          ))}
+        </div>
+        <div class="row">
+          {sets.map(([w, a, b, c]) => (
+            <figure>
+              <picture>
+                <source media="(min-resolution: 1.9dppx)" srcset={`/thumbs/${e.id}-${c}.png`} />
+                <source media="(min-resolution: 1.4dppx) and (max-resolution: 1.6dppx)" srcset={`/thumbs/${e.id}-${b}.png`} />
+                <img class="px" src={`/thumbs/${e.id}-${a}.png`} width={w} height={w} alt="" />
+              </picture>
+              <figcaption>배율 맞춤 {w} 자리</figcaption>
+            </figure>
           ))}
         </div>
         <div class="row">

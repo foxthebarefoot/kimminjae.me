@@ -158,3 +158,54 @@ export async function thumbSet(id: string, url: string | undefined): Promise<Thu
     ms: set('m', 'm15', 'm2'), ds: set('d', 'd15', 'd2'), ls: set('l', 'l15', 'x'),
   };
 }
+
+// ── 망점(하프톤) ──
+// 픽셀이 아니라 도형이라 화면 배율·확대와 상관없이 매끈하다.
+// 격자는 45° 돌린 망(줄마다 반 칸 어긋남). 점 간격(pitch)은 CSS 픽셀 기준이라 어디서나 같다.
+// 점은 반지름 단계별로 한 path에 모으고 둥근 선 끝(h0)으로 찍어 파일을 작게 한다.
+export async function halftoneSvg(input: Buffer, size: number, pitch: number): Promise<string> {
+  const step = pitch / 2; // 45° 망: 줄 간격 = pitch/2, 줄 안 간격 = pitch
+  const cols = Math.ceil(size / step) + 1;
+  const rows = Math.ceil(size / step) + 1;
+  const { data } = await sharp(input)
+    .resize(size, size, { fit: 'cover', position: 'centre' })
+    .grayscale()
+    .normalise()
+    .resize(cols, rows, { fit: 'fill', kernel: 'cubic' })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  // 진하기를 넓이로 고르게 나눈 단계. 반지름으로 나누면 밝은 쪽에서 층이 져 보인다.
+  const LEVELS = 32;
+  const cell = (pitch * pitch) / 2; // 점 하나가 맡는 넓이
+  const rMax = pitch * 0.75; // 가장 어두운 곳은 점끼리 겹쳐 메워진다
+  const rOf = (lv: number) => Math.min(rMax, Math.sqrt(((lv / (LEVELS - 1)) * cell * 1.15) / Math.PI));
+  // 좌표는 반 픽셀 단위 정수(viewBox 두 배)로, 같은 단계 안에서는 앞 점에서 상대 이동으로 적어 파일을 줄인다.
+  const groups: { d: string; x: number; y: number }[] = Array.from({ length: LEVELS }, () => ({ d: '', x: 0, y: 0 }));
+  const hs = Math.round(step * 2);
+  for (let j = 0; j < rows; j++) {
+    for (let i = j % 2; i < cols; i += 2) {
+      const dark = 1 - data[j * cols + i] / 255;
+      const lv = Math.round(dark * (LEVELS - 1));
+      if (lv <= 0) continue;
+      const g = groups[lv];
+      const x = i * hs, y = j * hs;
+      g.d += g.d ? `m${x - g.x} ${y - g.y}h0` : `M${x} ${y}h0`;
+      g.x = x; g.y = y;
+    }
+  }
+  const paths = groups
+    .map((g, lv) => (g.d ? `<path stroke-width="${+(4 * rOf(lv)).toFixed(2)}" d="${g.d}"/>` : ''))
+    .join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size * 2} ${size * 2}"><rect width="100%" height="100%" fill="rgb(${PAPER})"/><g fill="none" stroke="rgb(${INK})" stroke-linecap="round">${paths}</g></svg>`;
+}
+
+/** 링크 → 망점 SVG. 실패하면 null */
+export async function halftoneOf(url: string | undefined, size: number, pitch: number): Promise<string | null> {
+  if (!url) return null;
+  try {
+    const buf = await sourceOf(url);
+    return buf ? await halftoneSvg(buf, size, pitch) : null;
+  } catch {
+    return null;
+  }
+}

@@ -168,10 +168,10 @@ export async function halftoneSvg(input: Buffer, size: number, pitch: number): P
   const cols = Math.ceil(size / step) + 1;
   const rows = Math.ceil(size / step) + 1;
   const { data } = await sharp(input)
-    // sharp는 한 파이프라인에서 resize를 마지막 것만 쓴다. 그래서 자르기(cover)와 줄이기를 한 번에.
-    .resize(cols, rows, { fit: 'cover', position: 'centre' })
+    .resize(size, size, { fit: 'cover', position: 'centre' })
     .grayscale()
     .normalise()
+    .resize(cols, rows, { fit: 'fill', kernel: 'cubic' })
     .raw()
     .toBuffer({ resolveWithObject: true });
   // 진하기를 넓이로 고르게 나눈 단계. 반지름으로 나누면 밝은 쪽에서 층이 져 보인다.

@@ -391,6 +391,32 @@ function pack(sizes: Size[], bp: 'm' | 'd', tail: boolean[] = []) {
   return { boxes, fillers };
 }
 
+// ── 면적 예산 ──
+// 벽은 창고가 아니라 지금 펼쳐 둔 단면. 데스크탑 칸 수(가로 칸 × 세로 줄)로 예산을 잡고,
+// 거는 순서대로 채우다가 다음 조각이 예산을 넘기면 거기서 멈춘다. 나머지는 벽에서 빠진다(목록·페이지엔 그대로).
+// 프로젝트는 고정점이라 예산 밖에서 늘 맨 끝에 건다.
+// 값 186 = 2026-12-16 벽(개발 2, 큐레이션 5, 초고 4, 겹 1)의 면적. 보기·기획전도 같은 함수에 자기 예산을 넘기면 된다.
+export const WALL_BUDGET = 186;
+
+export function areaOf(size: Size) {
+  const [w, h] = SPANS.d[size];
+  return w * h;
+}
+
+export function budget(tiles: Tile[], cells = WALL_BUDGET): Tile[] {
+  const fixed = tiles.filter((t) => t.top.kind === 'project');
+  const kept: Tile[] = [];
+  let used = 0;
+  for (const t of tiles) {
+    if (t.top.kind === 'project') continue;
+    const a = areaOf(t.size);
+    if (kept.length && used + a > cells) break;
+    kept.push(t);
+    used += a;
+  }
+  return [...kept, ...fixed];
+}
+
 export function layout(tiles: Tile[]) {
   const sizes = tiles.map((t) => t.size);
   const tail = tiles.map((t) => t.top.kind === 'project');

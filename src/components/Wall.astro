@@ -1,14 +1,15 @@
 ---
 import { render } from 'astro:content';
 import type { Lang } from '../lib/i18n';
-import { getPieces, hang, hrefOf, formLabel, partLabel, shortDateOf, countLabel, layout, gridVars, boxVars, type Piece } from '../lib/pieces';
+import { getPieces, hang, budget, hrefOf, formLabel, partLabel, shortDateOf, countLabel, layout, gridVars, boxVars, type Piece } from '../lib/pieces';
 
 interface Props {
   lang?: Lang;
 }
 
 const { lang = 'ko' } = Astro.props;
-const tiles = hang(await getPieces(lang), lang);
+// 면적 예산 안에 드는 조각만 벽에 건다 (시트도 그 조각들 것만 굽는다)
+const tiles = budget(hang(await getPieces(lang), lang));
 const { placed, fillers } = layout(tiles);
 const en = lang === 'en';
 

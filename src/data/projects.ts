@@ -1,3 +1,4 @@
+// 최신 프로젝트를 맨 위에 쓴다. 벽에는 위에서 두 개만 걸리고(WALL_PROJECTS), /project/ 에는 전부 이 순서로.
 export const projects = [
   {
     name: 'obciv',

@@ -403,8 +403,11 @@ export function areaOf(size: Size) {
   return w * h;
 }
 
+/** 벽에 거는 프로젝트 수: projects.ts 위에서부터(최신) */
+export const WALL_PROJECTS = 2;
+
 export function budget(tiles: Tile[], cells = WALL_BUDGET): Tile[] {
-  const fixed = tiles.filter((t) => t.top.kind === 'project');
+  const fixed = tiles.filter((t) => t.top.kind === 'project').slice(0, WALL_PROJECTS);
   const kept: Tile[] = [];
   let used = 0;
   for (const t of tiles) {

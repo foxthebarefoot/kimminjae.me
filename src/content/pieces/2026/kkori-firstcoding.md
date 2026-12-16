@@ -4,11 +4,11 @@ title: "꼬리(kkori) 작업 일지 261207"        # 필수
 project: "kkori"      # 필수. 예: EmerCiv
 date: 2026-12-07 # 필수
 about:           # 비우면 project 이름으로 겹이 묶임
-tags: [꼬리, kkori, ]
+tags: [꼬리, kkori, 릴레이 소설, AI 소설]
 logs:            # 로그 상자 줄. type: comment | keyword | plain
-  - text: ""
+  - text: "클로드가 만들어줘 혼자 쓰던 릴레이 소설 웹앱을 참고로 하되 아예 처음부터 리빌드를 하기로 했다."
     type: comment
-  - text: ""
+  - text: "릴레이 소설, LLM, 채팅"
     type: keyword
 ---
 

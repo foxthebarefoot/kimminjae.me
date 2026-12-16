@@ -15,10 +15,14 @@ export const THUMB_SIZES = {
   d: 224, // 데스크탑: 카드·시트는 1배
   l: 448, // 데스크탑 큰 카드: 1배 (다른 데스크탑 카드와 점 굵기가 같다)
   // 화면 배율별 판: 점 하나 = 화면 픽셀 하나. 배율 1.5(4K 150% 등)에 1배 판을 늘리면
-  // 점이 1칸·2칸으로 들쭉날쭉해져 노이즈처럼 보인다. 2배 판은 위 판을 같이 쓴다(m2=d, d2=l).
+  // 점이 1칸·2칸으로 들쭉날쭉해져 노이즈처럼 보인다.
+  // 2배 판도 다른 자리의 1배 판과 파일을 나눈다(m2≠d). 크롬은 캐시에 더 큰 후보가 있으면
+  // 그걸 골라 줄여 그리는데, 1비트를 줄이면 점이 빠져서 줄무늬가 생긴다.
   m15: 168,
   d15: 336,
   l15: 672,
+  m2: 224,
+  d2: 448,
   x: 896, // l의 2배
 } as const;
 export type ThumbSize = keyof typeof THUMB_SIZES;
@@ -151,6 +155,6 @@ export async function thumbSet(id: string, url: string | undefined): Promise<Thu
   const set = (a: ThumbSize, b: ThumbSize, c: ThumbSize) => `${u(a)} 1x, ${u(b)} 1.5x, ${u(c)} 2x`;
   return {
     m: u('m'), d: u('d'), l: u('l'),
-    ms: set('m', 'm15', 'd'), ds: set('d', 'd15', 'l'), ls: set('l', 'l15', 'x'),
+    ms: set('m', 'm15', 'm2'), ds: set('d', 'd15', 'd2'), ls: set('l', 'l15', 'x'),
   };
 }

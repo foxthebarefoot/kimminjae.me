@@ -34,6 +34,6 @@ const kicker = (lang === 'en' ? typeLabelEn : typeLabelKo)[entry.data.type] ?? e
   altLangHref={altLangHref}
   sub={[entry.data.by, entry.data.year].filter(Boolean).join(' · ') || undefined}
 >
-  <CurationMedia slot="media" id={entry.id} url={entry.data.url} title={entry.data.title} by={entry.data.by} lang={lang} />
+  {entry.data.url && <CurationMedia slot="media" id={entry.id} url={entry.data.url} title={entry.data.title} by={entry.data.by} lang={lang} />}
   <Content />
 </Post>

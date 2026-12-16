@@ -33,19 +33,14 @@ const t = lang === 'en'
 ---
 
 <figure class="cm" data-provider={provider} data-embed={embed}>
+  {thumb && (
   <div class="cm-frame">
-    {thumb ? (
       <picture>
         <source media="(min-width: 769px)" srcset={thumb.l} />
         <img class="px cm-img" src={thumb.d} width="224" height="224" alt="" decoding="async" />
       </picture>
-    ) : (
-      <div class="cm-blank">
-        {by && <div class="film-year">{by}</div>}
-        <div class="film-name" set:html={title} />
-      </div>
-    )}
   </div>
+  )}
   {url && (
     <figcaption class="cm-cap">
       {embed && (

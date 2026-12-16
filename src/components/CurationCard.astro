@@ -31,16 +31,9 @@ const sub = [entry.data.by, entry.data.year].filter(Boolean).join(' · ');
 <Tag class="curation-card" {...(link ? { href: link, style: 'text-decoration:none;display:block;' } : {})}>
   <div class="curation-card-type">{typeLabel[entry.data.type] ?? entry.data.type}</div>
 
-  {thumb ? (
+  {thumb && (
     <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->
     <img class="px curation-thumb" src={thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
-  ) : (
-    <div class="curation-card-visual">
-      <div class="film-inner">
-        {sub && <div class="film-year">{sub}</div>}
-        <div class="film-name" set:html={entry.data.title} />
-      </div>
-    </div>
   )}
 
   <div class="curation-card-title" set:html={entry.data.title} />

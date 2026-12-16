@@ -1,0 +1,41 @@
+---
+// 실험 페이지: 2배로 구운 점묘를 0.5배 자리에 (레티나에서 점이 화면 픽셀 하나)
+import Base from '../../layouts/Base.astro';
+import { getForm } from '../../lib/content';
+import { thumbPng } from '../../lib/dither';
+
+const items = await getForm('curation', ({ data }) => !data.draft && data.lang !== 'en');
+const ok = (await Promise.all(items.map(async (e) => ((await thumbPng(e.data.url, 'm')) ? e : null)))).filter(Boolean) as typeof items;
+// [파일, 거는 자리(CSS px)]
+const half: [string, number][] = [['d', 112], ['d15', 168], ['l', 224], ['l15', 336], ['x', 448]];
+const one: [string, number][] = [['m', 112], ['d', 224], ['l', 448]];
+const px: Record<string, number> = { m: 112, d: 224, l: 448, d15: 336, l15: 672, x: 896 };
+---
+<Base title="점묘 0.5배 실험">
+  <div class="page lab">
+    <p class="cap">화면 배율 <b id="dpr"></b>. 배율 2(맥북 레티나, 확대 100%)에서 보면 위 줄의 점이 화면 픽셀 하나. 아래 줄은 지금 방식(1배).</p>
+    {ok.map((e) => (
+      <section>
+        <div class="cap">{e.data.title.replace(/<[^>]*>/g, '')}</div>
+        <div class="row">
+          {half.map(([k, w]) => (
+            <figure><img class="px" src={`/thumbs/${e.id}-${k}.png`} width={w} height={w} alt="" /><figcaption>{px[k]} → {w} 자리 (0.5배)</figcaption></figure>
+          ))}
+        </div>
+        <div class="row">
+          {one.map(([k, w]) => (
+            <figure><img class="px" src={`/thumbs/${e.id}-${k}.png`} width={w} height={w} alt="" /><figcaption>지금 {px[k]} (1배)</figcaption></figure>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  <script>document.getElementById('dpr')!.textContent = String(window.devicePixelRatio);</script>
+</Base>
+<style>
+  .lab section { margin: 2.5rem 0; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .lab .row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end; margin-top: 12px; }
+  .lab figure { margin: 0; }
+  .lab img { display: block; image-rendering: pixelated; }
+  .lab figcaption, .lab .cap { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+</style>

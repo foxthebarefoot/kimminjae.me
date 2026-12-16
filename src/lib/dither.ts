@@ -14,6 +14,10 @@ export const THUMB_SIZES = {
   m: 112, // 모바일: 작은 카드는 1배, 큰 카드·시트는 2배
   d: 224, // 데스크탑: 카드·시트는 1배
   l: 448, // 데스크탑 큰 카드: 1배 (다른 데스크탑 카드와 점 굵기가 같다)
+  // 실험: 0.5배로 거는 2배 판
+  d15: 336,
+  l15: 672,
+  x: 896,
 } as const;
 export type ThumbSize = keyof typeof THUMB_SIZES;
 

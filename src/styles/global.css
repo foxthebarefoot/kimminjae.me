@@ -103,6 +103,8 @@ a { color: inherit; }
 .tile:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 .px { image-rendering: pixelated; display: block; }
+/* Px.astro의 감싸개: 레이아웃에는 끼지 않는다 */
+.px-pic { display: contents; }
 .tile-label { font-size: 11px; color: var(--text-3); letter-spacing: 0.02em; }
 .tile-title { font-size: 15px; font-weight: 600; line-height: 1.4; }
 .tile-title.serif { font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.35; }

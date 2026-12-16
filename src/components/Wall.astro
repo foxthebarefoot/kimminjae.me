@@ -1,4 +1,5 @@
 ---
+import Px from './Px.astro';
 import { render } from 'astro:content';
 import type { Lang } from '../lib/i18n';
 import { getPieces, hang, budget, hrefOf, formLabel, partLabel, shortDateOf, countLabel, layout, gridVars, boxVars, type Piece } from '../lib/pieces';
@@ -38,12 +39,12 @@ const closeHref = '#_';
       <a class:list={['tile', `size-${t.size}`, `u${t.under}`, `kind-${p.kind}`]} style={gridVars(placed[i])} href={hrefOf(p, lang)} {...ext}>
         {t.under >= 2 && (
           <span class="sheet sheet-back" aria-hidden="true">
-            {t.underThumb && <img class="px" src={t.underThumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />}
+            {t.underThumb && <Px thumb={t.underThumb} slot="m" size={112} lazy />}
           </span>
         )}
         {t.under >= 1 && (
           <span class="sheet sheet-mid" aria-hidden="true">
-            {t.under === 1 && t.underThumb && <img class="px" src={t.underThumb.m} width="112" height="112" alt="" loading="lazy" decoding="async" />}
+            {t.under === 1 && t.underThumb && <Px thumb={t.underThumb} slot="m" size={112} lazy />}
           </span>
         )}
         <span class="sheet sheet-top">
@@ -77,10 +78,9 @@ const closeHref = '#_';
           {p.kind === 'curation' && (
             <>
               {p.thumb && (
-                <picture class="tile-pic">
-                  <source media="(min-width: 769px)" srcset={t.size === 'CL' ? p.thumb.l : p.thumb.d} />
-                  <img class="px tile-thumb" src={t.size === 'CL' ? p.thumb.d : p.thumb.m} width={t.size === 'CL' ? 224 : 112} height={t.size === 'CL' ? 224 : 112} alt="" loading="lazy" decoding="async" />
-                </picture>
+                <span class="tile-pic">
+                  <Px thumb={p.thumb} slot={t.size === 'CL' ? 'd' : 'm'} desk={t.size === 'CL' ? 'l' : 'd'} size={t.size === 'CL' ? 224 : 112} class="tile-thumb" lazy />
+                </span>
               )}
               <span class="tile-title">{p.title}</span>
               {p.sub && <span class="tile-sub">{p.sub}</span>}
@@ -122,7 +122,7 @@ const closeHref = '#_';
         {p.thumb && (
           <!-- 모바일·데스크탑 모두 224px 판을 1배로. 데스크탑(>960px)은 왼쪽 단에 고정, 글은 오른쪽 단만 -->
           <div class="sheet-aside">
-            <img class="px sheet-thumb" src={p.thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
+            <Px thumb={p.thumb} slot="d" size={224} class="sheet-thumb" lazy />
             <div class="sheet-links">
               <a href={p.href}>{en ? 'Open as page →' : '페이지로 보기 →'}</a>
               {p.source && <a href={p.source} target="_blank" rel="noopener noreferrer">{en ? 'Listen →' : '들으러 가기 →'}</a>}

@@ -1,4 +1,5 @@
 ---
+import Px from './Px.astro';
 // 큐레이션 상세의 왼쪽 칸: 목록 카드와 같은 1비트 썸네일을 크게 건다.
 // 유튜브·스포티파이 플레이어는 '재생'을 누를 때만 그 자리에 연다 (그전엔 색도 로고도 없다).
 import { thumbSet } from '../lib/dither';
@@ -35,10 +36,7 @@ const t = lang === 'en'
 <figure class="cm" data-provider={provider} data-embed={embed}>
   {thumb && (
   <div class="cm-frame">
-      <picture>
-        <source media="(min-width: 769px)" srcset={thumb.l} />
-        <img class="px cm-img" src={thumb.d} width="224" height="224" alt="" decoding="async" />
-      </picture>
+      <Px thumb={thumb} slot="d" desk="l" size={224} class="cm-img" />
   </div>
   )}
   {url && (

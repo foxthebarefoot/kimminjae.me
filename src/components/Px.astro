@@ -1,0 +1,38 @@
+---
+// 1비트 점묘 이미지. 화면 배율마다 점 하나 = 화면 픽셀 하나가 되는 판을 건다.
+// 정수가 아닌 배율(윈도우 150% 등)에서 1배 판을 늘리면 점이 1칸·2칸으로 들쭉날쭉해 노이즈처럼 보이므로.
+// srcset의 배율 후보는 힌트라 크롬이 캐시된 다른 판으로 바꿔 줄여 그릴 수 있다(줄무늬).
+// 그래서 media 조건(규칙)으로 판을 고정한다. 조건 밖의 배율(1.25 등)은 1배 판.
+import type { ThumbSet, Slot } from '../lib/dither';
+
+interface Props {
+  thumb: ThumbSet;
+  /** 모바일(또는 전체) 자리 */
+  slot: Slot;
+  /** 데스크탑(>768px) 자리가 다르면 */
+  desk?: Slot;
+  size: number;
+  class?: string;
+  lazy?: boolean;
+}
+const { thumb, slot, desk, size, class: cls, lazy = false } = Astro.props;
+const R15 = '(min-resolution: 1.4dppx) and (max-resolution: 1.6dppx)';
+const R2 = '(min-resolution: 1.9dppx) and (max-resolution: 2.4dppx)';
+const R3 = '(min-resolution: 2.6dppx)';
+const D = '(min-width: 769px)';
+const sources = (s: Slot, pre?: string) => {
+  const [a, b, c] = thumb.dpr[s];
+  const q = (r: string) => (pre ? `${pre} and ${r}` : r);
+  return [
+    c && { media: q(R3), srcset: `${c} 3x` },
+    { media: q(R2), srcset: `${b} 2x` },
+    { media: q(R15), srcset: `${a} 1.5x` },
+    ...(pre ? [{ media: pre, srcset: thumb[s] }] : []),
+  ].filter(Boolean) as { media: string; srcset: string }[];
+};
+const all = [...(desk ? sources(desk, D) : []), ...sources(slot)];
+---
+<picture class="px-pic">
+  {all.map((s) => <source media={s.media} srcset={s.srcset} />)}
+  <img class:list={['px', cls]} src={thumb[slot]} width={size} height={size} alt="" loading={lazy ? 'lazy' : undefined} decoding="async" />
+</picture>

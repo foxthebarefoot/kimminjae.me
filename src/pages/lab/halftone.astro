@@ -15,7 +15,7 @@ const rows = (await Promise.all(items.map(async (e) => {
 ---
 <Base title="망점 실험">
   <div class="page lab">
-    <p class="cap">망점 간격 3 · 4 · 5px (CSS 픽셀). 맨 왼쪽은 지금 점묘. 브라우저 확대를 바꿔 봐도 깨지지 않는지 볼 것.</p>
+    <p class="cap">위 줄: 격자 망점 3 · 4 · 5px. 가운데 줄: 흩뿌린 점(격자 없음) 3 · 4 · 5px. 아래 줄: 224 자리 흩뿌린 점. 브라우저 확대를 바꿔 가며 간섭 무늬를 볼 것.</p>
     {rows.map((r) => (
       <section>
         <div class="cap">{r.title} · 448 SVG 용량(압축 전) 3px {r.kb[0]}KB · 4px {r.kb[1]}KB · 5px {r.kb[2]}KB</div>
@@ -27,7 +27,12 @@ const rows = (await Promise.all(items.map(async (e) => {
         </div>
         <div class="pair">
           {[3, 4, 5].map((p) => (
-            <figure><img src={`/halftone/${r.id}-224-${p}.svg`} width="224" height="224" alt="" /><figcaption>224 자리 · {p}px</figcaption></figure>
+            <figure><img src={`/halftone/${r.id}-448-${p}-fm.svg`} width="448" height="448" alt="" /><figcaption>흩뿌린 점 {p}px</figcaption></figure>
+          ))}
+        </div>
+        <div class="pair">
+          {[3, 4, 5].map((p) => (
+            <figure><img src={`/halftone/${r.id}-224-${p}-fm.svg`} width="224" height="224" alt="" /><figcaption>224 자리 · 흩뿌린 점 {p}px</figcaption></figure>
           ))}
         </div>
       </section>

@@ -199,6 +199,53 @@ export async function halftoneSvg(input: Buffer, size: number, pitch: number): P
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size * 2} ${size * 2}"><rect width="100%" height="100%" fill="rgb(${PAPER})"/><g fill="none" stroke="rgb(${INK})" stroke-linecap="round">${paths}</g></svg>`;
 }
 
+// ── 흩뿌린 점 (FM 스크린) ──
+// 망점은 격자가 규칙적이라 화면 픽셀 격자와 어긋나는 배율에서 간섭 무늬가 생긴다.
+// 칸마다 점 하나를 두되 자리를 칸 안에서 흔들어(고정 시드) 격자를 없앤다. 도형이라 배율에도 매끈하다.
+export async function stippleSvg(input: Buffer, size: number, pitch: number): Promise<string> {
+  const n = Math.ceil(size / pitch);
+  const { data } = await sharp(input)
+    .resize(n, n, { fit: 'cover', position: 'centre' })
+    .grayscale()
+    .normalise()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const LEVELS = 32;
+  const cell = pitch * pitch;
+  const rMax = pitch * 0.72;
+  const rOf = (lv: number) => Math.min(rMax, Math.sqrt(((lv / (LEVELS - 1)) * cell * 1.1) / Math.PI));
+  const groups: { d: string; x: number; y: number }[] = Array.from({ length: LEVELS }, () => ({ d: '', x: 0, y: 0 }));
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const jx = rnd(), jy = rnd();
+      const lv = Math.round((1 - data[j * n + i] / 255) * (LEVELS - 1));
+      if (lv <= 0) continue;
+      const g = groups[lv];
+      // 좌표는 0.5px 단위 정수 (viewBox 두 배)
+      const x = Math.round((i + 0.2 + jx * 0.6) * pitch * 2);
+      const y = Math.round((j + 0.2 + jy * 0.6) * pitch * 2);
+      g.d += g.d ? `m${x - g.x} ${y - g.y}h0` : `M${x} ${y}h0`;
+      g.x = x; g.y = y;
+    }
+  }
+  const paths = groups
+    .map((g, lv) => (g.d ? `<path stroke-width="${+(4 * rOf(lv)).toFixed(2)}" d="${g.d}"/>` : ''))
+    .join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size * 2} ${size * 2}"><rect width="100%" height="100%" fill="rgb(${PAPER})"/><g fill="none" stroke="rgb(${INK})" stroke-linecap="round">${paths}</g></svg>`;
+}
+
+export async function stippleOf(url: string | undefined, size: number, pitch: number): Promise<string | null> {
+  if (!url) return null;
+  try {
+    const buf = await sourceOf(url);
+    return buf ? await stippleSvg(buf, size, pitch) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** 링크 → 망점 SVG. 실패하면 null */
 export async function halftoneOf(url: string | undefined, size: number, pitch: number): Promise<string | null> {
   if (!url) return null;

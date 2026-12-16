@@ -1,43 +1,21 @@
-# Astro Starter Kit: Minimal
+# kimminjae.me
+
+[kimminjae.me](https://kimminjae.me)의 소스예요. [Astro](https://astro.build)로 만들고 Cloudflare Workers로 배포해요.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev     # localhost:4321
+npm run build   # ./dist
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## 라이선스 · License
 
-## 🚀 Project Structure
+| 대상 · Scope | 라이선스 · License |
+| :-- | :-- |
+| 코드와 디자인 (Astro 컴포넌트, CSS, 설정 등 `src/content/` 밖의 모든 것) | [PolyForm Noncommercial 1.0.0](LICENSE.md) |
+| 소설 (`src/content/novel/`) | All rights reserved |
+| 그 밖의 글 (`src/content/`의 나머지) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 
-Inside of your Astro project, you'll see the following folders and files:
+개인적·비상업적 목적이라면 코드와 디자인을 참고하고 고쳐 써도 돼요. 상업적 이용은 허용하지 않아요. 글에 대한 자세한 내용은 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)를 보세요.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Code and design are free to use and modify for personal, noncommercial purposes; commercial use is not permitted. See [LICENSE-CONTENT.md](LICENSE-CONTENT.md) for the written content.

@@ -31,7 +31,7 @@ const sub = [entry.data.by, entry.data.year].filter(Boolean).join(' · ');
 
   {thumb && (
     <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->
-    <img class="px curation-thumb" src={thumb.d} srcset={thumb.ds} width="224" height="224" alt="" loading="lazy" decoding="async" />
+    <img class="px curation-thumb" src={thumb.d} width="224" height="224" alt="" loading="lazy" decoding="async" />
   )}
 
   <div class="curation-card-title" set:html={entry.data.title} />

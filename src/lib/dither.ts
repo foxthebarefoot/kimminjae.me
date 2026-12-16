@@ -15,7 +15,7 @@ export const THUMB_SIZES = {
   d: 224, // 데스크탑: 카드·시트는 1배
   l: 448, // 데스크탑 큰 카드: 1배 (다른 데스크탑 카드와 점 굵기가 같다)
   // 화면 배율별 판 (Px.astro가 배율 조건으로 골라 건다). 점 하나 = 화면 픽셀 하나.
-  // 2배 판은 한 단계 위 판을 같이 쓴다(m→d, d→l, l→x). 3배는 모바일만(m→d15, d→l15).
+  // 2배 판은 한 단계 위 판을 같이 쓴다(m→d, d→l, l→x). 데스크탑만 쓴다(모바일은 늘 1배).
   m15: 168,
   d15: 336,
   l15: 672,
@@ -140,8 +140,8 @@ export function thumbPng(url: string | undefined, size: ThumbSize): Promise<Buff
 export type Slot = 'm' | 'd' | 'l';
 export interface ThumbSet {
   m: string; d: string; l: string;
-  /** 자리별 배율 판: [1.5배, 2배, 3배(없으면 undefined)] */
-  dpr: Record<Slot, [string, string, string | undefined]>;
+  /** 자리별 배율 판: [1.5배, 2배] */
+  dpr: Record<Slot, [string, string]>;
 }
 
 /** 구운 썸네일 주소 세 벌. 원본을 못 받았으면 null */
@@ -151,6 +151,6 @@ export async function thumbSet(id: string, url: string | undefined): Promise<Thu
   const u = (k: ThumbSize) => `/thumbs/${id}-${k}.png`;
   return {
     m: u('m'), d: u('d'), l: u('l'),
-    dpr: { m: [u('m15'), u('d'), u('d15')], d: [u('d15'), u('l'), u('l15')], l: [u('l15'), u('x'), undefined] },
+    dpr: { m: [u('m15'), u('d')], d: [u('d15'), u('l')], l: [u('l15'), u('x')] },
   };
 }

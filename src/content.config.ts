@@ -37,6 +37,9 @@ const common = {
   draft: z.boolean().default(false),
   /** 원본이 다른 곳(온들 등)에 있으면 그 주소 */
   canonical: opt(z.string()),
+  /** 연재: 서로 다른 회차를 순서대로 잇는다 (겹과 다름. 겹은 같은 것을 다시 쓴 버전) */
+  series: opt(z.string()),
+  part: opt(z.number().int().positive()),
 };
 
 // 큐레이션 대상 종류. 늘릴 때는 여기와 src/lib/labels.ts 의 curationTypes 두 곳.
@@ -98,7 +101,7 @@ const writing = z.object({
 const novel = z.object({
   form: z.literal('novel'),
   ...common,
-  series: opt(z.string()),
+  /** 소설은 회차를 chapter로도 쓸 수 있다 (part와 같은 뜻) */
   chapter: opt(z.number()),
   excerpt: req(),
 });

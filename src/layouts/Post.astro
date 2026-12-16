@@ -21,7 +21,7 @@ import Base from './Base.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 import Layers from '../components/Layers.astro';
-import { getPieces } from '../lib/pieces';
+import { getPieces, seriesOf, partLabel } from '../lib/pieces';
 
 const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cover = false, pieceKey, sub, canonical } = Astro.props;
 // 왼쪽에 거는 것(큐레이션 이미지)이 있으면 제목·선은 화면 폭, 아래는 두 칸
@@ -29,7 +29,13 @@ const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cove
 const mediaHtml = Astro.slots.has('media') ? (await Astro.slots.render('media')).trim() : '';
 const hasMedia = mediaHtml !== '';
 // 공유 미리보기: 조각에 고른 문장(line), 없으면 요약(본문 앞부분). 이미지는 구워 둔 448px 1비트 PNG
-const piece = pieceKey ? (await getPieces(lang)).find((p) => p.key === pieceKey) : undefined;
+const allPieces = pieceKey ? await getPieces(lang) : [];
+const piece = allPieces.find((p) => p.key === pieceKey);
+// 연재: 제목 위에 '연재 이름 · N회', 본문 끝에 앞뒤 회차
+const series = piece ? seriesOf(piece, allPieces) : [];
+const at = piece ? series.indexOf(piece) : -1;
+const prev = at > 0 ? series[at - 1] : undefined;
+const next = at >= 0 && at < series.length - 1 ? series[at + 1] : undefined;
 const description = piece?.line ?? piece?.excerpt;
 const image = piece?.thumb?.l;
 
@@ -46,6 +52,7 @@ function formatDate(d: Date) {
       <header class="post-header">
         <a class="post-back" href={backHref}>&larr; {backLabel}</a>
         {kicker && <div class="post-kicker">{kicker}</div>}
+        {piece?.series && <div class="post-series">{piece.series} · {partLabel(piece, lang)}</div>}
         <h1 class="post-title" set:html={title} />
         {sub && <div class="post-sub">{sub}</div>}
         <div class="post-date">{formatDate(date)}</div>
@@ -76,6 +83,12 @@ function formatDate(d: Date) {
             <slot />
           </div>
         </>
+      )}
+      {(prev || next) && (
+        <nav class="series-nav" aria-label={lang === 'en' ? 'Series' : '연재'}>
+          {prev ? <a class="series-prev" href={prev.href}>← {partLabel(prev, lang)} <span set:html={prev.title} /></a> : <span />}
+          {next && <a class="series-next" href={next.href}><span set:html={next.title} /> {partLabel(next, lang)} →</a>}
+        </nav>
       )}
     </article>
   </div>

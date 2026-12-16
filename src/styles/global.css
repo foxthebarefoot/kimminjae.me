@@ -434,7 +434,8 @@ html:has(.sheet-dialog:is(:target, :has(:target))) { overflow: hidden; }
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 56px 24px;
+    /* 위는 덮는 창(글·개발)과 같은 --head-h: 긴 글도 메뉴에 붙지 않고 같은 높이에서 시작 */
+    padding: var(--head-h) 24px 56px;
   }
   .sheet-dialog:not(.is-cover) .sheet-panel {
     position: relative;

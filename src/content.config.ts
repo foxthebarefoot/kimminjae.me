@@ -43,6 +43,9 @@ const writing = defineCollection({
     draft: z.boolean().default(false),
     // 같은 대상끼리 묶는 연결 (겹)
     about: z.string().optional(),
+    // 연재: 서로 다른 회차를 순서대로 잇는다 (겹과 다름. 겹은 같은 것을 다시 쓴 버전)
+    series: z.string().optional(),
+    part: z.number().int().positive().optional(),
     // review fields
     bookTitle: z.string().optional(),
     bookAuthor: z.string().optional(),
@@ -65,6 +68,9 @@ const devlog = defineCollection({
     draft: z.boolean().default(false),
     // 같은 대상끼리 묶는 연결 (겹)
     about: z.string().optional(),
+    // 연재: 서로 다른 회차를 순서대로 잇는다 (겹과 다름. 겹은 같은 것을 다시 쓴 버전)
+    series: z.string().optional(),
+    part: z.number().int().positive().optional(),
   }),
 });
 
@@ -101,6 +107,9 @@ const note = defineCollection({
     draft: z.boolean().default(false),
     // 같은 대상끼리 묶는 연결 (겹)
     about: z.string().optional(),
+    // 연재: 서로 다른 회차를 순서대로 잇는다 (겹과 다름. 겹은 같은 것을 다시 쓴 버전)
+    series: z.string().optional(),
+    part: z.number().int().positive().optional(),
   }),
 });
 

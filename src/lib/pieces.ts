@@ -28,6 +28,9 @@ export interface Piece {
   sheetId?: string;
   /** 글처럼 읽는 조각: 이름만 남기고 덮는 창으로 */
   cover?: boolean;
+  /** 연재 이름과 회차. 겹(about)과 따로 논다 */
+  series?: string;
+  part?: number;
 }
 
 export interface Tile {
@@ -58,6 +61,24 @@ export function formLabel(kind: Kind, lang: Lang) {
 function countLabel(n: number, lang: Lang) {
   if (lang === 'en') return n === 1 ? '1 layer' : `${n} layers`;
   return KO_COUNT[n] ?? `${n}겹`;
+}
+
+const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
+
+/** 연재 회차 라벨: '연재 2회' / 'Part 2'. 연재가 아니면 undefined */
+export function partLabel(p: Piece, lang: Lang) {
+  if (!p.series || !p.part) return undefined;
+  return lang === 'en' ? `Part ${p.part}` : `연재 ${p.part}회`;
+}
+
+/** 같은 연재의 회차들 (회차 → 날짜 순) */
+export function seriesOf(p: Piece, pieces: Piece[]) {
+  if (!p.series) return [];
+  const k = norm(p.series);
+  const t = (x: Piece) => x.date?.getTime() ?? 0;
+  return pieces
+    .filter((x) => x.series && norm(x.series) === k)
+    .sort((a, b) => (a.part ?? Infinity) - (b.part ?? Infinity) || t(a) - t(b));
 }
 
 function shortDate(d: Date | undefined, lang: Lang) {
@@ -92,8 +113,6 @@ function truncate(s: string, len: number) {
   return s.slice(0, len).replace(/\s+\S*$/, '') + '…';
 }
 
-const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
-
 export async function getPieces(lang: Lang): Promise<Piece[]> {
   const [writings, novels, devlogs, curations, notes] = await Promise.all([
     getLocalizedCollection('writing', lang),
@@ -109,13 +128,15 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
     pieces.push({
       kind: 'writing', key: `writing/${e.id}`, title: e.data.title, href: `/writing/${e.id}/`,
       date: e.data.date, about: e.data.about, excerpt: e.data.excerpt, entry: e,
+      series: e.data.series, part: e.data.part,
       sheetId: `p-writing-${e.id}`, cover: true,
     });
   }
   for (const e of novels) {
     pieces.push({
       kind: 'novel', key: `novel/${e.id}`, title: e.data.title, href: `/novel/${e.id}/`,
-      date: e.data.date, about: e.data.about ?? e.data.series, excerpt: e.data.excerpt, entry: e,
+      date: e.data.date, about: e.data.about, excerpt: e.data.excerpt, entry: e,
+      series: e.data.series, part: e.data.chapter,
       sheetId: `p-novel-${e.id}`, cover: true,
     });
   }
@@ -123,6 +144,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
     pieces.push({
       kind: 'devlog', key: `devlog/${e.id}`, title: e.data.title, href: `/devlog/${e.id}/`,
       date: e.data.date, about: e.data.about ?? e.data.project, logs: e.data.logs, entry: e,
+      series: e.data.series, part: e.data.part,
       sheetId: `p-devlog-${e.id}`, cover: true,
     });
   }
@@ -131,6 +153,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
       kind: 'note', key: `note/${e.id}`, title: e.data.title ?? shortDate(e.data.date, lang), href: `/note/${e.id}/`,
       date: e.data.date, about: e.data.about, excerpt: truncate(stripMarkdown(e.body ?? ''), 220), entry: e,
       line: e.data.line ?? firstSentence(stripMarkdown(e.body ?? '')),
+      series: e.data.series, part: e.data.part,
       sheetId: `p-note-${e.id}`,
     });
   }
@@ -188,7 +211,7 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
       ? `${formLabel(top.kind, lang)} · ${countLabel(g.length, lang)}`
       : top.kind === 'project'
         ? formLabel(top.kind, lang)
-        : `${formLabel(top.kind, lang)} · ${shortDate(top.date, lang)}`;
+        : `${formLabel(top.kind, lang)} · ${partLabel(top, lang) ?? shortDate(top.date, lang)}`;
     tiles.push({
       top, count: g.length, under, underThumb: origin?.thumb ?? null, size, label, members: byDate,
       sortKey: Math.max(...g.map(time)),

@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import type { Lang } from '../lib/i18n';
-import { getPieces, hang, hrefOf, formLabel, shortDateOf, countLabel, layout, gridVars, boxVars, type Piece } from '../lib/pieces';
+import { getPieces, hang, hrefOf, formLabel, partLabel, shortDateOf, countLabel, layout, gridVars, boxVars, type Piece } from '../lib/pieces';
 
 interface Props {
   lang?: Lang;
@@ -113,7 +113,7 @@ const closeHref = '#_';
     <a class="sheet-backdrop" href={closeHref} aria-hidden="true" tabindex="-1"></a>
     <article class="sheet-panel">
       <header class="sheet-bar">
-        <span class="tile-label">{formLabel(p.kind, lang)} · {shortDateOf(p.date, lang)}</span>
+        <span class="tile-label">{formLabel(p.kind, lang)} · {p.series ? `${p.series} · ${partLabel(p, lang)}` : shortDateOf(p.date, lang)}</span>
         <a class="sheet-close" href={closeHref}>{en ? 'Close' : '닫기'}</a>
       </header>
 

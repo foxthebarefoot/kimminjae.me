@@ -2,7 +2,7 @@
 // 글 페이지 아래에 붙는 '이 글의 겹': 같은 about으로 묶인 조각들, 오래된 순
 // 개별 페이지는 보통 페이지라 겹도 개별 주소로 잇는다 (홈 시트의 겹은 Wall.astro에서 해시로)
 import type { Lang } from '../lib/i18n';
-import { layersOf, formLabel, shortDateOf, countLabel } from '../lib/pieces';
+import { threadsOf, formLabel, shortDateOf, countLabel } from '../lib/pieces';
 
 interface Props {
   pieceKey: string;
@@ -10,12 +10,13 @@ interface Props {
 }
 
 const { pieceKey, lang = 'ko' } = Astro.props;
-const tile = await layersOf(pieceKey, lang);
+// about이 여럿이면(줄이 합쳐진 자리) 줄마다 하나씩
+const threads = await threadsOf(pieceKey, lang);
 ---
 
-{tile && (
+{threads.map((tile) => (
   <nav class="sheet-layers" aria-label={lang === 'en' ? 'Layers' : '이 글의 겹'}>
-    <div class="sheet-layers-title">{tile.top.about} · {countLabel(tile.count, lang)}</div>
+    <div class="sheet-layers-title">{tile.about} · {countLabel(tile.members.length, lang)}</div>
     <ol>
       {tile.members.map((m) => (
         <li>
@@ -28,4 +29,4 @@ const tile = await layersOf(pieceKey, lang);
       ))}
     </ol>
   </nav>
-)}
+))}

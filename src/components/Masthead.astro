@@ -19,11 +19,14 @@ const L = labels[lang];
 // 글이 없는 섹션은 메뉴에서 숨긴다.
 const hasWriting = await hasForm('writing');
 const hasNovel = await hasForm('novel');
+const hasSketch = await hasForm('sketch');
+const hasNote = await hasForm('note');
 
 const navItems = [
   hasWriting && { label: L.nav.writing, href: L.navHref.writing },
   hasNovel && { label: L.nav.novel, href: L.navHref.novel },
-  { label: L.nav.notes, href: L.navHref.notes },
+  hasSketch && { label: L.nav.sketches, href: L.navHref.sketches },
+  hasNote && { label: L.nav.notes, href: L.navHref.notes },
   { label: L.nav.curation, href: L.navHref.curation },
   { label: L.nav.dev, href: L.navHref.dev },
   { label: L.nav.projects, href: L.navHref.projects },
@@ -50,6 +53,7 @@ const navItems = [
     const i18n: Record<string, string> = {
       '글': 'Writing',
       '소설': 'Novel',
+      '초고': 'Drafts',
       '개발': 'Dev',
       '프로젝트': 'Projects',
       '큐레이션': 'Curation',

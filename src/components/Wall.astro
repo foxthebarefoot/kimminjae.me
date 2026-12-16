@@ -55,7 +55,7 @@ const closeHref = '#_';
             </>
           )}
 
-          {p.kind === 'note' && (
+          {(p.kind === 'note' || p.kind === 'sketch') && (
             <>
               <span class="tile-title">{p.title}</span>
               {p.line && <span class="tile-line">{p.line}</span>}

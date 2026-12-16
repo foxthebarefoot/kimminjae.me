@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import { getForm } from '../../lib/content';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const entries = await getForm('sketch');
+  const idSet = new Set(entries.map((e) => e.id));
+  return entries.map((entry) => {
+    const isEn = entry.id.endsWith('-en');
+    const altId = isEn ? entry.id.slice(0, -3) /* strip '-en' */ : `${entry.id}-en`;
+    const altLangHref = idSet.has(altId) ? `/sketch/${altId}/` : undefined;
+    return { params: { id: entry.id }, props: { entry, altLangHref } };
+  });
+}
+
+const { entry, altLangHref } = Astro.props;
+const { Content } = await render(entry);
+const lang = entry.id.endsWith('-en') ? 'en' : (entry.data.lang ?? 'ko');
+
+function formatDate(d: Date) {
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+}
+
+const displayTitle = entry.data.title ?? formatDate(entry.data.date);
+---
+
+<Post
+  canonical={entry.data.canonical}
+  pieceKey={`sketch/${entry.id}`}
+  title={displayTitle}
+  date={entry.data.date}
+  backLabel={lang === 'en' ? 'Draft' : '초고'}
+  backHref="/sketch/"
+  lang={lang}
+  altLangHref={altLangHref}
+>
+  <Content />
+</Post>

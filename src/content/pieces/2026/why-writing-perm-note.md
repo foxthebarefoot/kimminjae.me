@@ -1,5 +1,5 @@
 ---
-form: note
+form: sketch
 title: 영구 노트를 작성하는 이유
 date: 2026-04-05
 tags: [Zettelkasten, Obsidian, perm-note]

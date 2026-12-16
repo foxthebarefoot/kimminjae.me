@@ -2,7 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 // 모든 글은 src/content/pieces/ 한 곳에 둔다. 하위 폴더(연도 등)는 정리용일 뿐이고
-// 주소에는 파일 이름만 쓰인다: pieces/2026/animal.md → /note/animal/
+// 주소에는 파일 이름만 쓰인다: pieces/2026/animal.md → /sketch/animal/
 // 형식(여백·큐레이션…)은 폴더가 아니라 frontmatter의 `form`으로 정한다.
 // 새로 쓸 때는 templates/ 의 파일을 복사하거나 VS Code에서 fm- 스니펫을 쓴다.
 
@@ -27,8 +27,13 @@ const common = {
   date: z.coerce.date({ required_error: '날짜(date)가 없어' }),
   /** 고쳐 쓴 날 */
   updated: opt(z.coerce.date()),
-  /** 구체적 대상. 같은 about끼리 겹으로 묶인다 */
-  about: opt(z.string()),
+  /** 구체적 대상(글 한 편으로 끝날 수 있는 것). 같은 about끼리 겹으로 묶인다.
+   *  여러 줄이 합쳐진 조각은 [A, B]처럼 여럿. 벽에서는 첫 번째 about의 더미에 걸린다.
+   *  끝나지 않는 넓은 주제는 about이 아니라 tags(결)로. */
+  about: z.preprocess(
+    (v) => (blank(v) === undefined ? [] : typeof v === 'string' ? [v] : (v as unknown[]).filter((x) => blank(x) !== undefined)),
+    z.array(z.string()).default([]),
+  ),
   /** 결: 넓은 주제 (필터용) */
   tags: z.preprocess(blank, z.array(z.string()).default([])),
   /** 벽에 거는 한 문장 (본문에서 고른 것). 없으면 첫 문장 */
@@ -52,6 +57,12 @@ const note = z.object({
   form: z.literal('note'),
   ...common,
   title: opt(z.string()),
+});
+
+/** 초고: 글이 되기 전 단계. 완성된 글(writing)은 온들에서 온다 */
+const sketch = z.object({
+  form: z.literal('sketch'),
+  ...common,
 });
 
 const curation = z.object({
@@ -112,7 +123,7 @@ const pieces = defineCollection({
     base: 'src/content/pieces',
     generateId: ({ entry }) => slugify(entry),
   }),
-  schema: z.discriminatedUnion('form', [note, curation, devlog, writing, novel]),
+  schema: z.discriminatedUnion('form', [note, sketch, curation, devlog, writing, novel]),
 });
 
 export const collections = { pieces };

@@ -4,7 +4,7 @@ import type { APIContext } from 'astro';
 import { getPieces, type Kind } from '../lib/pieces';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const TITLE: Partial<Record<Kind, string>> = { note: '여백', curation: '큐레이션', devlog: '개발', writing: '글', novel: '소설' };
+const TITLE: Partial<Record<Kind, string>> = { sketch: '초고', note: '여백', curation: '큐레이션', devlog: '개발', writing: '글', novel: '소설' };
 
 export async function feed(site: URL, kind?: Kind) {
   const items = (await getPieces('ko'))

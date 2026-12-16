@@ -109,6 +109,23 @@
     ],
     "description": "kimminjae.me 소설 frontmatter"
   },
+  "초고": {
+    "scope": "markdown,mdx",
+    "prefix": ["fm-초고"],
+    "body": [
+      "---",
+      "form: sketch",
+      "title: \"$1\"        # 필수",
+      "date: $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE # 필수",
+      "about:           # 나중에 글이 되면 같은 about으로",
+      "tags: []",
+      "line: \"\"",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "kimminjae.me 초고 frontmatter"
+  },
   "여백": {
     "scope": "markdown,mdx",
     "prefix": [

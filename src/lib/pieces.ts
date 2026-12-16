@@ -3,7 +3,7 @@ import { projects } from '../data/projects';
 import { thumbSet, type ThumbSet } from './dither';
 
 // 벽에 거는 조각. 컬렉션(형식)과 상관없이 한 가지 모양으로 모은다.
-export type Kind = 'writing' | 'novel' | 'devlog' | 'note' | 'curation' | 'project';
+export type Kind = 'writing' | 'novel' | 'devlog' | 'sketch' | 'note' | 'curation' | 'project';
 export type Size = 'L' | 'M' | 'N' | 'P' | 'T' | 'CL' | 'C' | 'Q' | 'S';
 
 export interface Piece {
@@ -13,7 +13,10 @@ export interface Piece {
   href: string;
   external?: boolean;
   date?: Date;
+  /** 벽에서 묶이는 about (abouts의 첫 번째) */
   about?: string;
+  /** 이 조각이 속한 모든 about. 여럿이면 줄이 합쳐지는 자리 */
+  abouts?: string[];
   excerpt?: string;
   sub?: string;
   /** 벽에 거는 한 문장 */
@@ -48,11 +51,11 @@ export interface Tile {
 }
 
 const FORM: Record<Lang, Record<Kind, string>> = {
-  ko: { writing: '글', novel: '소설', devlog: '개발', note: '여백', curation: '큐레이션', project: '프로젝트' },
-  en: { writing: 'Writing', novel: 'Novel', devlog: 'Dev', note: 'Margin', curation: 'Curation', project: 'Project' },
+  ko: { writing: '글', novel: '소설', devlog: '개발', sketch: '초고', note: '여백', curation: '큐레이션', project: '프로젝트' },
+  en: { writing: 'Writing', novel: 'Novel', devlog: 'Dev', sketch: 'Draft', note: 'Margin', curation: 'Curation', project: 'Project' },
 };
 const KO_COUNT = ['', '한 겹', '두 겹', '세 겹', '네 겹', '다섯 겹', '여섯 겹', '일곱 겹', '여덟 겹', '아홉 겹'];
-const RANK: Record<Kind, number> = { writing: 0, novel: 1, devlog: 2, note: 3, curation: 4, project: 5 };
+const RANK: Record<Kind, number> = { writing: 0, novel: 1, devlog: 2, sketch: 3, note: 4, curation: 5, project: 6 };
 
 export function formLabel(kind: Kind, lang: Lang) {
   return FORM[lang][kind];
@@ -113,13 +116,16 @@ function truncate(s: string, len: number) {
   return s.slice(0, len).replace(/\s+\S*$/, '') + '…';
 }
 
+const ab = (list: string[]) => ({ about: list[0], abouts: list });
+
 export async function getPieces(lang: Lang): Promise<Piece[]> {
-  const [writings, novels, devlogs, curations, notes] = await Promise.all([
+  const [writings, novels, devlogs, curations, notes, sketches] = await Promise.all([
     getLocalizedCollection('writing', lang),
     getLocalizedCollection('novel', lang),
     getLocalizedCollection('devlog', lang),
     getLocalizedCollection('curation', lang),
     getLocalizedCollection('note', lang),
+    getLocalizedCollection('sketch', lang),
   ]);
 
   const pieces: Piece[] = [];
@@ -127,7 +133,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
   for (const e of writings) {
     pieces.push({
       kind: 'writing', key: `writing/${e.id}`, line: e.data.line, title: e.data.title, href: `/writing/${e.id}/`,
-      date: e.data.date, about: e.data.about, excerpt: e.data.excerpt, entry: e,
+      date: e.data.date, ...ab(e.data.about), excerpt: e.data.excerpt, entry: e,
       series: e.data.series, part: e.data.part,
       sheetId: `p-writing-${e.id}`, cover: true,
     });
@@ -135,7 +141,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
   for (const e of novels) {
     pieces.push({
       kind: 'novel', key: `novel/${e.id}`, line: e.data.line, title: e.data.title, href: `/novel/${e.id}/`,
-      date: e.data.date, about: e.data.about, excerpt: e.data.excerpt, entry: e,
+      date: e.data.date, ...ab(e.data.about), excerpt: e.data.excerpt, entry: e,
       series: e.data.series, part: e.data.part ?? e.data.chapter,
       sheetId: `p-novel-${e.id}`, cover: true,
     });
@@ -143,15 +149,24 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
   for (const e of devlogs) {
     pieces.push({
       kind: 'devlog', key: `devlog/${e.id}`, line: e.data.line, title: e.data.title, href: `/devlog/${e.id}/`,
-      date: e.data.date, about: e.data.about ?? e.data.project, logs: e.data.logs, entry: e,
+      date: e.data.date, ...ab(e.data.about.length ? e.data.about : [e.data.project]), logs: e.data.logs, entry: e,
       series: e.data.series, part: e.data.part,
       sheetId: `p-devlog-${e.id}`, cover: true,
+    });
+  }
+  for (const e of sketches) {
+    pieces.push({
+      kind: 'sketch', key: `sketch/${e.id}`, title: e.data.title, href: `/sketch/${e.id}/`,
+      date: e.data.date, ...ab(e.data.about), excerpt: truncate(stripMarkdown(e.body ?? ''), 220), entry: e,
+      line: e.data.line ?? firstSentence(stripMarkdown(e.body ?? '')),
+      series: e.data.series, part: e.data.part,
+      sheetId: `p-sketch-${e.id}`,
     });
   }
   for (const e of notes) {
     pieces.push({
       kind: 'note', key: `note/${e.id}`, title: e.data.title ?? shortDate(e.data.date, lang), href: `/note/${e.id}/`,
-      date: e.data.date, about: e.data.about, excerpt: truncate(stripMarkdown(e.body ?? ''), 220), entry: e,
+      date: e.data.date, ...ab(e.data.about), excerpt: truncate(stripMarkdown(e.body ?? ''), 220), entry: e,
       line: e.data.line ?? firstSentence(stripMarkdown(e.body ?? '')),
       series: e.data.series, part: e.data.part,
       sheetId: `p-note-${e.id}`,
@@ -162,7 +177,7 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
     const sub = [e.data.by, e.data.year].filter(Boolean).join(' · ') || undefined;
     pieces.push({
       kind: 'curation', key: `curation/${e.id}`, title: e.data.title.replace(/<[^>]*>/g, ''), href: `/curation/${e.id}/`,
-      date: e.data.date, about: e.data.about, excerpt: truncate(e.data.note.replace(/\s+/g, ' ').trim(), 90),
+      date: e.data.date, ...ab(e.data.about), excerpt: truncate(e.data.note.replace(/\s+/g, ' ').trim(), 90),
       sub, thumb: thumbs[i], source: e.data.url, entry: e,
       line: e.data.line ?? firstSentence(e.data.note.replace(/\s+/g, ' ').trim()),
       sheetId: `p-curation-${e.id}`,
@@ -175,6 +190,39 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
     });
   }
   return pieces;
+}
+
+// about 점검: 빌드 때 한 번만 알린다.
+// 너무 많이 쌓인 about은 넓은 주제일 가능성이 크다 → 결(tags)로 내리기.
+const ABOUT_MAX = 6;
+let warned = false;
+function warnAbouts(pieces: Piece[]) {
+  if (warned) return;
+  warned = true;
+  const count = new Map<string, { name: string; n: number }>();
+  for (const p of pieces) for (const a of p.abouts ?? []) {
+    const k = norm(a);
+    const c = count.get(k) ?? { name: a, n: 0 };
+    c.n++;
+    count.set(k, c);
+  }
+  for (const { name, n } of count.values()) {
+    if (n > ABOUT_MAX) console.warn(`[about] '${name}'에 조각이 ${n}개 쌓였어. 넓은 주제면 about 대신 tags(결)로 내릴까?`);
+  }
+}
+
+/** 이 조각이 지나는 줄들: about마다 그 about을 가진 조각들, 오래된 순 */
+export async function threadsOf(key: string, lang: Lang) {
+  const pieces = await getPieces(lang);
+  const me = pieces.find((p) => p.key === key);
+  if (!me?.abouts?.length) return [];
+  const time = (p: Piece) => p.date?.getTime() ?? 0;
+  return me.abouts
+    .map((a) => ({
+      about: a,
+      members: pieces.filter((p) => p.abouts?.some((x) => norm(x) === norm(a))).sort((x, y) => time(x) - time(y)),
+    }))
+    .filter((t) => t.members.length > 1);
 }
 
 /** 같은 about끼리 한 조각으로 쌓고, 크기를 정하고, 최근 순으로 줄 세운다. */
@@ -190,6 +238,7 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
     }
   }
 
+  warnAbouts(pieces);
   const time = (p: Piece) => p.date?.getTime() ?? 0;
   const tiles: (Tile & { sortKey: number })[] = [];
 
@@ -204,6 +253,7 @@ export function hang(pieces: Piece[], lang: Lang): Tile[] {
     if (g.length > 1) size = top.kind === 'devlog' ? 'M' : top.kind === 'curation' ? 'T' : 'L';
     else if (top.kind === 'writing' || top.kind === 'novel') size = 'M';
     else if (top.kind === 'note') size = 'P';
+    else if (top.kind === 'sketch') size = 'P'; // 여백과 같은 조각 크기. 큰 조각만 이어지면 빈칸이 커져서
     else if (top.kind === 'devlog') size = 'M';
     else if (top.kind === 'curation') size = top.thumb ? 'C' : 'Q';
     else size = 'Q';

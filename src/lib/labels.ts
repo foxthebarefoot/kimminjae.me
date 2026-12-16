@@ -1,8 +1,8 @@
 import type { Lang } from './i18n';
 
 type Dict = {
-  nav: { all: string; writing: string; novel: string; dev: string; projects: string; curation: string; notes: string; about: string };
-  navHref: { all: string; writing: string; novel: string; dev: string; projects: string; curation: string; notes: string; about: string };
+  nav: { all: string; writing: string; novel: string; dev: string; projects: string; curation: string; notes: string; sketches: string; about: string };
+  navHref: { all: string; writing: string; novel: string; dev: string; projects: string; curation: string; notes: string; sketches: string; about: string };
   sections: { devlog: string; curation: string; music: string; film: string; item: string; margins: string; projects: string; essay: string; review: string; novel: string };
   actions: { read: string; more: string; allMargins: string; noCurations: string };
   listHeader: { curationTitle: string; curationDesc: string; curationCount: (n: number) => string };
@@ -12,11 +12,11 @@ export const labels: Record<Lang, Dict> = {
   ko: {
     nav: {
       all: '전체', writing: '글', novel: '소설', dev: '개발',
-      projects: '프로젝트', curation: '큐레이션', notes: '여백', about: '소개',
+      projects: '프로젝트', curation: '큐레이션', notes: '여백', sketches: '초고', about: '소개',
     },
     navHref: {
       all: '/', writing: '/writing/', novel: '/novel/', dev: '/devlog/',
-      projects: '/project/', curation: '/curation/', notes: '/note/', about: '/about/',
+      projects: '/project/', curation: '/curation/', notes: '/note/', sketches: '/sketch/', about: '/about/',
     },
     sections: {
       devlog: '개발일지', curation: '큐레이션', music: '음악', film: '영화', item: '아이템',
@@ -36,11 +36,11 @@ export const labels: Record<Lang, Dict> = {
   en: {
     nav: {
       all: 'All', writing: 'Writing', novel: 'Novel', dev: 'Dev',
-      projects: 'Projects', curation: 'Curation', notes: 'Margins', about: 'About',
+      projects: 'Projects', curation: 'Curation', notes: 'Margins', sketches: 'Drafts', about: 'About',
     },
     navHref: {
       all: '/en/', writing: '/writing/', novel: '/novel/', dev: '/devlog/',
-      projects: '/project/', curation: '/en/curation/', notes: '/note/', about: '/about/',
+      projects: '/project/', curation: '/en/curation/', notes: '/note/', sketches: '/sketch/', about: '/about/',
     },
     sections: {
       devlog: 'Devlog', curation: 'Curation', music: 'Music', film: 'Film', item: 'Item',

@@ -1,0 +1,116 @@
+---
+import { render } from 'astro:content';
+import { getForm } from '../../lib/content';
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import Footer from '../../components/Footer.astro';
+
+const notes = (await getForm('sketch', ({ data }) => !data.draft && data.lang !== 'en'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+function formatDate(d: Date) {
+  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+}
+
+// 목록에는 문단 두 개까지만. 넘치는 글은 '계속 읽기 →'로 페이지에 보낸다(중간에서 자르지 않음).
+const PREVIEW_BLOCKS = 2;
+const blocksOf = (body: string) => body.trim().split(/\n\s*\n/).filter((b) => b.trim());
+const rendered = await Promise.all(
+  notes.map(async (entry) => {
+    const { Content } = await render(entry);
+    const blocks = blocksOf(entry.body ?? '');
+    const clipped = blocks.length > PREVIEW_BLOCKS;
+    const shown = blocks.slice(0, PREVIEW_BLOCKS).join('\n\n').length;
+    return { entry, Content, clipped, shown };
+  })
+);
+
+// 두 단 높이를 맞춘다: 개수 대신 글 길이로, 최신순은 지키면서 왼쪽 위부터 채우다가
+// 두 단의 긴 쪽이 가장 짧아지는 지점에서 끊는다. (보이는 두 문단 기준. 제목·날짜 줄 몫으로 150자, 계속 읽기 줄 몫으로 40자)
+const weights = rendered.map(({ shown, clipped }) => shown + 150 + (clipped ? 40 : 0));
+const total = weights.reduce((a, b) => a + b, 0);
+let mid = Math.ceil(rendered.length / 2);
+let best = Infinity;
+let acc = 0;
+for (let k = 1; k < rendered.length; k++) {
+  acc += weights[k - 1];
+  const worse = Math.max(acc, total - acc);
+  if (worse < best) { best = worse; mid = k; }
+}
+const leftCol = rendered.slice(0, mid);
+const rightCol = rendered.slice(mid);
+---
+
+<Base title="초고 — kimminjae">
+  <Masthead activeNav="초고" />
+
+  <div class="page">
+    <div class="list-header">
+      <div class="list-header-title">초고</div>
+      <div class="list-header-count">{notes.length}편</div>
+    </div>
+
+    {rendered.length > 0 ? (
+      <div class="note-feed">
+        <div class="note-col">
+          {leftCol.map(({ entry, Content, clipped }) => (
+            <div class="note-item">
+              <div class="note-meta">
+                <span class="note-date">{formatDate(entry.data.date)}</span>
+                {entry.data.tags.length > 0 && (
+                  <span class="note-tags">
+                    {entry.data.tags.map((tag) => <span class="dev-tag">{tag}</span>)}
+                  </span>
+                )}
+              </div>
+              {entry.data.title && (
+                <a class="note-title" href={`/sketch/${entry.id}/`}>{entry.data.title}</a>
+              )}
+              <div class:list={['note-body', { 'is-clipped': clipped }]}>
+                <Content />
+              </div>
+              {clipped ? (
+                <a class="note-more" href={`/sketch/${entry.id}/`}>계속 읽기 →</a>
+              ) : !entry.data.title && (
+                <a class="note-permalink" href={`/sketch/${entry.id}/`}>permalink</a>
+              )}
+            </div>
+          ))}
+        </div>
+        <div class="col-divider" />
+        <div class="note-col">
+          {rightCol.map(({ entry, Content, clipped }) => (
+            <div class="note-item">
+              <div class="note-meta">
+                <span class="note-date">{formatDate(entry.data.date)}</span>
+                {entry.data.tags.length > 0 && (
+                  <span class="note-tags">
+                    {entry.data.tags.map((tag) => <span class="dev-tag">{tag}</span>)}
+                  </span>
+                )}
+              </div>
+              {entry.data.title && (
+                <a class="note-title" href={`/sketch/${entry.id}/`}>{entry.data.title}</a>
+              )}
+              <div class:list={['note-body', { 'is-clipped': clipped }]}>
+                <Content />
+              </div>
+              {clipped ? (
+                <a class="note-more" href={`/sketch/${entry.id}/`}>계속 읽기 →</a>
+              ) : !entry.data.title && (
+                <a class="note-permalink" href={`/sketch/${entry.id}/`}>permalink</a>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <div style="padding: 4rem 0; text-align: center;">
+        <div class="list-entry-meta">아직 초고가 없습니다.</div>
+      </div>
+    )}
+  </div>
+
+  <Footer />
+</Base>
+

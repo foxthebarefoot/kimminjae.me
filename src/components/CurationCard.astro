@@ -1,5 +1,6 @@
 ---
 import { thumbSet } from '../lib/dither';
+import { curationTypeLabel } from '../lib/labels';
 
 interface Props {
   entry: {
@@ -7,7 +8,7 @@ interface Props {
     body?: string;
     data: {
       title: string;
-      type: 'film' | 'music' | 'item';
+      type: string;
       by?: string;
       year?: number;
       note: string;
@@ -18,9 +19,6 @@ interface Props {
 }
 
 const { entry, lang = 'ko' } = Astro.props;
-const typeLabel: Record<string, string> = lang === 'en'
-  ? { film: 'Film', music: 'Music', item: 'Item' }
-  : { film: '영화', music: '음악', item: '아이템' };
 // 목록에서는 무거운 임베드 대신 1비트 썸네일만. 재생은 상세 페이지에서.
 const link = `/curation/${entry.id}/`;
 const Tag = 'a';
@@ -29,7 +27,7 @@ const sub = [entry.data.by, entry.data.year].filter(Boolean).join(' · ');
 ---
 
 <Tag class="curation-card" {...(link ? { href: link, style: 'text-decoration:none;display:block;' } : {})}>
-  <div class="curation-card-type">{typeLabel[entry.data.type] ?? entry.data.type}</div>
+  <div class="curation-card-type">{curationTypeLabel(entry.data.type, lang)}</div>
 
   {thumb && (
     <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->

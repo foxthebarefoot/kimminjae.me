@@ -1,10 +1,12 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getForm } from '../../lib/content';
+import { curationTypeLabel } from '../../lib/labels';
 import Post from '../../layouts/Post.astro';
 import CurationMedia from '../../components/CurationMedia.astro';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('curation');
+  const entries = await getForm('curation');
   const idSet = new Set(entries.map((e) => e.id));
   return entries.map((entry) => {
     const isEn = entry.id.endsWith('-en');
@@ -18,12 +20,11 @@ const { entry, altLangHref } = Astro.props;
 const { Content } = await render(entry);
 const lang = entry.id.endsWith('-en') ? 'en' : (entry.data.lang ?? 'ko');
 
-const typeLabelKo: Record<string, string> = { film: '영화', music: '음악', item: '아이템' };
-const typeLabelEn: Record<string, string> = { film: 'Film', music: 'Music', item: 'Item' };
-const kicker = (lang === 'en' ? typeLabelEn : typeLabelKo)[entry.data.type] ?? entry.data.type;
+const kicker = curationTypeLabel(entry.data.type, lang);
 ---
 
 <Post
+  canonical={entry.data.canonical}
   pieceKey={`curation/${entry.id}`}
   title={entry.data.title}
   date={entry.data.date}

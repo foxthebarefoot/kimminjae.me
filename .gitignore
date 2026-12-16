@@ -29,5 +29,7 @@ ehthumbs.db
 Desktop.ini
 
 # VSCode
-.vscode/
+.vscode/*
+!.vscode/kimminjae.code-snippets
+!.vscode/settings.json
 .wrangler/

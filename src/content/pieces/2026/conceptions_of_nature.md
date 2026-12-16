@@ -1,4 +1,5 @@
 ---
+form: note
 title: 자연관과 생태학의 변천
 date: 2026-04-12
 tags: [Conception of nature, Nature, Ecology]

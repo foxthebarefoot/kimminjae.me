@@ -13,6 +13,8 @@ interface Props {
   pieceKey?: string;
   /** 제목 아래 한 줄 (아티스트 등) */
   sub?: string;
+  /** 원본이 다른 곳이면 그 주소 */
+  canonical?: string;
 }
 
 import Base from './Base.astro';
@@ -21,7 +23,7 @@ import Footer from '../components/Footer.astro';
 import Layers from '../components/Layers.astro';
 import { getPieces } from '../lib/pieces';
 
-const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cover = false, pieceKey, sub } = Astro.props;
+const { title, date, kicker, backLabel, backHref, lang = 'ko', altLangHref, cover = false, pieceKey, sub, canonical } = Astro.props;
 // 왼쪽에 거는 것(큐레이션 이미지)이 있으면 제목·선은 화면 폭, 아래는 두 칸
 // 슬롯 표현식이 false여도 has()는 true라서, 실제 내용으로 판단
 const mediaHtml = Astro.slots.has('media') ? (await Astro.slots.render('media')).trim() : '';
@@ -36,7 +38,7 @@ function formatDate(d: Date) {
 }
 ---
 
-<Base title={`${title.replace(/<[^>]*>/g, '')} — kimminjae`} bodyClass={cover ? 'cover-page' : undefined} description={description} image={image} type="article" lang={lang}>
+<Base title={`${title.replace(/<[^>]*>/g, '')} — kimminjae`} bodyClass={cover ? 'cover-page' : undefined} description={description} image={image} type="article" lang={lang} canonical={canonical}>
   <Masthead minimal={cover} lang={lang} />
 
   <div class:list={['page', { 'cover-sheet': cover }]}>

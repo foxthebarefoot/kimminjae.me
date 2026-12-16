@@ -1,4 +1,5 @@
 ---
+form: note
 title: 자연의 보존과 보전
 date: 2026-04-11
 tags: [Preservation, Conservation, Nature, Ecology]

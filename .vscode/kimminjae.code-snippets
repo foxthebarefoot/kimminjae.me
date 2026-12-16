@@ -1,0 +1,161 @@
+{
+  "개발": {
+    "scope": "markdown,mdx",
+    "prefix": [
+      "fm-개발"
+    ],
+    "body": [
+      "---",
+      "form: devlog",
+      "title: \"$1\"        # 필수",
+      "project: \"\"      # 필수. 예: EmerCiv",
+      "date: $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE # 필수",
+      "about:           # 비우면 project 이름으로 겹이 묶임",
+      "tags: []",
+      "logs:            # 로그 상자 줄. type: comment | keyword | plain",
+      "  - text: \"\"",
+      "    type: comment",
+      "  - text: \"\"",
+      "    type: keyword",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "kimminjae.me 개발 frontmatter"
+  },
+  "글-서평": {
+    "scope": "markdown,mdx",
+    "prefix": [
+      "fm-글-서평"
+    ],
+    "body": [
+      "---",
+      "form: writing",
+      "type: review",
+      "title: \"$1\"        # 필수",
+      "excerpt: \"\"      # 필수",
+      "bookTitle: \"\"",
+      "bookAuthor: \"\"",
+      "quote: \"\"        # 책에서 고른 한 문장",
+      "date: $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE # 필수",
+      "about:           # 보통 책 이름",
+      "tags: []",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "kimminjae.me 글-서평 frontmatter"
+  },
+  "글-에세이": {
+    "scope": "markdown,mdx",
+    "prefix": [
+      "fm-글-에세이"
+    ],
+    "body": [
+      "---",
+      "form: writing",
+      "type: essay",
+      "title: \"$1\"        # 필수",
+      "excerpt: \"\"      # 필수. 목록에 나오는 요약",
+      "date: $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE # 필수",
+      "about:",
+      "tags: []",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "kimminjae.me 글-에세이 frontmatter"
+  },
+  "글-여행": {
+    "scope": "markdown,mdx",
+    "prefix": [
+      "fm-글-여행"
+    ],
+    "body": [
+      "---",
+      "form: writing",
+      "type: travel",
+      "title: \"$1\"        # 필수",
+      "excerpt: \"\"      # 필수",
+      "where: \"\"",
+      "period: \"\"       # 예: 2026-10-03 ~ 10-07",
+      "date: $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE # 필수",
+      "about:",
+      "tags: []",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "kimminjae.me 글-여행 frontmatter"
+  },
+  "소설": {
+    "scope": "markdown,mdx",
+    "prefix": [
+      "fm-소설"
+    ],
+    "body": [
+      "---",
+      "form: novel",
+      "title: \"$1\"        # 필수",
+      "series: \"\"       # 연재 이름",
+      "chapter:         # 숫자",
+      "excerpt: \"\"      # 필수",
+      "date: $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE # 필수",
+      "about:",
+      "tags: []",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "kimminjae.me 소설 frontmatter"
+  },
+  "여백": {
+    "scope": "markdown,mdx",
+    "prefix": [
+      "fm-여백"
+    ],
+    "body": [
+      "---",
+      "form: note",
+      "title: \"$1\"        # 선택. 있으면 벽에서 제목이 주인공",
+      "date: $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE # 필수",
+      "about:",
+      "tags: []",
+      "line: \"\"",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "kimminjae.me 여백 frontmatter"
+  },
+  "큐레이션": {
+    "scope": "markdown,mdx",
+    "prefix": [
+      "fm-큐레이션"
+    ],
+    "body": [
+      "---",
+      "form: curation",
+      "type: music      # 필수. music film series book video podcast game item tool paper place show",
+      "title: \"$1\"        # 필수. 대상 이름",
+      "by: \"\"           # 만든 이: 아티스트·감독·저자·제조사·채널",
+      "year:            # 숫자만 (따옴표 없이)",
+      "url: \"\"          # Spotify·YouTube·상품 페이지 → 점묘 이미지와 재생 버튼",
+      "note: |          # 필수. 감상 전문",
+      "  ",
+      "line: \"\"         # note에서 그대로 고른 한 문장",
+      "date: $CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE # 필수",
+      "about:",
+      "tags: []",
+      "# 필요할 때만:",
+      "# via: \"\"        매체·플랫폼·출판사",
+      "# where: \"\"      장소",
+      "# season:        시즌 번호",
+      "# until:         전시·공연 끝나는 날",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "kimminjae.me 큐레이션 frontmatter"
+  }
+}

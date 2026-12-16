@@ -1,4 +1,4 @@
-import { getCollection, type CollectionKey, type CollectionEntry } from 'astro:content';
+import { getForm, type Form, type FormEntry } from './content';
 
 export type Lang = 'ko' | 'en';
 
@@ -11,17 +11,17 @@ function baseIdOf(id: string, lang: Lang): string {
   return lang === 'en' ? id.replace(/-en$/, '') : id;
 }
 
-export async function getLocalizedCollection<C extends CollectionKey>(
-  name: C,
+export async function getLocalizedCollection<F extends Form>(
+  name: F,
   lang: Lang,
-): Promise<CollectionEntry<C>[]> {
-  const all = await getCollection(name, ({ data }: any) => !data.draft);
+): Promise<FormEntry<F>[]> {
+  const all = await getForm(name, (e) => !e.data.draft);
 
   if (lang === 'ko') {
     return all.filter((e: any) => entryLang(e) === 'ko');
   }
 
-  const byBase = new Map<string, { ko?: CollectionEntry<C>; en?: CollectionEntry<C> }>();
+  const byBase = new Map<string, { ko?: FormEntry<F>; en?: FormEntry<F> }>();
   for (const e of all) {
     const el = entryLang(e as any);
     const key = baseIdOf(e.id, el);

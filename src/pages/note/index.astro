@@ -1,10 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getForm } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
 import Footer from '../../components/Footer.astro';
 
-const notes = (await getCollection('note', ({ data }) => !data.draft && data.lang !== 'en'))
+const notes = (await getForm('note', ({ data }) => !data.draft && data.lang !== 'en'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 function formatDate(d: Date) {

@@ -107,21 +107,21 @@ export async function getPieces(lang: Lang): Promise<Piece[]> {
 
   for (const e of writings) {
     pieces.push({
-      kind: 'writing', key: `writing/${e.id}`, title: e.data.title, href: `/writing/${e.id}/`,
+      kind: 'writing', key: `writing/${e.id}`, line: e.data.line, title: e.data.title, href: `/writing/${e.id}/`,
       date: e.data.date, about: e.data.about, excerpt: e.data.excerpt, entry: e,
       sheetId: `p-writing-${e.id}`, cover: true,
     });
   }
   for (const e of novels) {
     pieces.push({
-      kind: 'novel', key: `novel/${e.id}`, title: e.data.title, href: `/novel/${e.id}/`,
+      kind: 'novel', key: `novel/${e.id}`, line: e.data.line, title: e.data.title, href: `/novel/${e.id}/`,
       date: e.data.date, about: e.data.about ?? e.data.series, excerpt: e.data.excerpt, entry: e,
       sheetId: `p-novel-${e.id}`, cover: true,
     });
   }
   for (const e of devlogs) {
     pieces.push({
-      kind: 'devlog', key: `devlog/${e.id}`, title: e.data.title, href: `/devlog/${e.id}/`,
+      kind: 'devlog', key: `devlog/${e.id}`, line: e.data.line, title: e.data.title, href: `/devlog/${e.id}/`,
       date: e.data.date, about: e.data.about ?? e.data.project, logs: e.data.logs, entry: e,
       sheetId: `p-devlog-${e.id}`, cover: true,
     });

@@ -1,9 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getForm } from '../../lib/content';
 import Post from '../../layouts/Post.astro';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('writing');
+  const entries = await getForm('writing');
   const idSet = new Set(entries.map((e) => e.id));
   return entries.map((entry) => {
     const isEn = entry.id.endsWith('-en');
@@ -23,6 +24,7 @@ const kicker = entry.data.type === 'review'
 ---
 
 <Post
+  canonical={entry.data.canonical}
   pieceKey={`writing/${entry.id}`}
   title={entry.data.title}
   date={entry.data.date}

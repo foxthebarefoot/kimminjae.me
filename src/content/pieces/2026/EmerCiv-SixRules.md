@@ -1,4 +1,5 @@
 ---
+form: devlog
 title: "EmerCiv 6규칙 소개"
 project: "EmerCiv"
 tags: ["EmerCiv", "indiegame", "Civ-sim"]
@@ -8,6 +9,7 @@ logs:
   - text: "자극 주입, 전파, 헵 학습, 가지치기, 저항/촉매, 결정화"
     type: keyword
 date: 2026-04-06
+about: EmerCiv
 ---
 
 # EmerCiv의 6개 규칙 소개

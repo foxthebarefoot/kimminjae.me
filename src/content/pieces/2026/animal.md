@@ -1,4 +1,5 @@
 ---
+form: note
 title: 비일관성에서 출발하는 동물과의 관계
 date: 2026-04-12
 tags: [Nonhuman_animal, animal, Ecology]

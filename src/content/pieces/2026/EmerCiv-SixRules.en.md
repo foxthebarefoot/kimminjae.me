@@ -1,4 +1,5 @@
 ---
+form: devlog
 title: "Introducing EmerCiv's 6 Rules"
 lang: en
 project: "EmerCiv"
@@ -9,6 +10,7 @@ logs:
   - text: "stimulus injection, propagation, hebbian learning, synaptic pruning, resistance/catalysis, crystallization"
     type: keyword
 date: 2026-04-06
+about: EmerCiv
 ---
 
 * Translated from Korean with the help of Claude.

@@ -1,9 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getForm } from '../../lib/content';
 import Post from '../../layouts/Post.astro';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('devlog');
+  const entries = await getForm('devlog');
   const idSet = new Set(entries.map((e) => e.id));
   return entries.map((entry) => {
     const isEn = entry.id.endsWith('-en');
@@ -19,6 +20,7 @@ const lang = entry.id.endsWith('-en') ? 'en' : (entry.data.lang ?? 'ko');
 ---
 
 <Post
+  canonical={entry.data.canonical}
   pieceKey={`devlog/${entry.id}`}
   title={entry.data.title}
   date={entry.data.date}

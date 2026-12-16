@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
+import { getForm } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
 import Footer from '../../components/Footer.astro';
 
-const novels = (await getCollection('novel', ({ data }) => !data.draft && data.lang !== 'en'))
+const novels = (await getForm('novel', ({ data }) => !data.draft && data.lang !== 'en'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 // group by series

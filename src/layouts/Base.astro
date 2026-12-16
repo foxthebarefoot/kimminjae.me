@@ -1,5 +1,7 @@
 ---
 interface Props {
+  /** 원본이 다른 곳이면 그 주소 */
+  canonical?: string;
   title?: string;
   bodyClass?: string;
   /** 민재가 고른 문장(line) 또는 본문 첫 문장. 없으면 태그를 넣지 않는다 (새로 지어 쓰지 않음) */
@@ -10,7 +12,7 @@ interface Props {
   lang?: 'ko' | 'en';
 }
 
-const { title = 'kimminjae', bodyClass, description, image = '/og.png', type = 'website', lang = 'ko' } = Astro.props;
+const { title = 'kimminjae', bodyClass, description, image = '/og.png', type = 'website', lang = 'ko', canonical } = Astro.props;
 const site = Astro.site ?? new URL('https://kimminjae.me');
 const url = new URL(Astro.url.pathname, site).href;
 const img = new URL(image, site).href;
@@ -27,7 +29,7 @@ const enPath = path.startsWith('/en/') ? path : null;
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
   {description && <meta name="description" content={description} />}
-  <link rel="canonical" href={url} />
+  <link rel="canonical" href={canonical ?? url} />
   {enPath && <link rel="alternate" hreflang="ko" href={new URL(koPath, site).href} />}
   {enPath && <link rel="alternate" hreflang="en" href={url} />}
   <link rel="alternate" type="application/rss+xml" title="kimminjae" href="/rss.xml" />

@@ -70,3 +70,19 @@ export function novelKicker(series: string | undefined, lang: Lang): string {
   if (lang === 'en') return series ? `Novel · ${series} series` : 'Novel';
   return series ? `소설 · ${series} 연재` : '소설';
 }
+
+// 큐레이션 대상 종류 이름. 종류를 늘리면 src/content.config.ts 의 CURATION_TYPES 와 함께.
+export const curationTypes: Record<Lang, Record<string, string>> = {
+  ko: {
+    music: '음악', film: '영화', series: '시리즈', book: '책', video: '영상', podcast: '팟캐스트',
+    game: '게임', item: '물건', tool: '도구', paper: '논문·기사', place: '장소', show: '전시·공연',
+  },
+  en: {
+    music: 'Music', film: 'Film', series: 'Series', book: 'Book', video: 'Video', podcast: 'Podcast',
+    game: 'Game', item: 'Item', tool: 'Tool', paper: 'Paper', place: 'Place', show: 'Show',
+  },
+};
+
+export function curationTypeLabel(type: string, lang: Lang): string {
+  return curationTypes[lang][type] ?? type;
+}

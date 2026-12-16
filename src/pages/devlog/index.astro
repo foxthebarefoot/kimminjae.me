@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
+import { getForm } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
 import Footer from '../../components/Footer.astro';
 
-const devlogs = (await getCollection('devlog', ({ data }) => !data.draft && data.lang !== 'en'))
+const devlogs = (await getForm('devlog', ({ data }) => !data.draft && data.lang !== 'en'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 const projects = [...new Set(devlogs.map((d) => d.data.project))];

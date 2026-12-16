@@ -7,9 +7,9 @@ The written content in this repository is licensed separately from the code.
 
 ## 소설 · Novels — All rights reserved
 
-`src/content/novel/` 아래의 모든 글(소설, 연재, 세계관 설정 포함)은 저작권자가 모든 권리를 보유해요. 허락 없이 복제, 배포, 수정, 2차 창작에 사용할 수 없어요.
+`src/content/` 아래에서 frontmatter가 `form: novel`인 모든 글(소설, 연재, 세계관 설정 포함)은 저작권자가 모든 권리를 보유해요. 허락 없이 복제, 배포, 수정, 2차 창작에 사용할 수 없어요.
 
-All works under `src/content/novel/` (fiction, serialized chapters and worldbuilding) are **All rights reserved**. They may not be copied, redistributed, modified or used for derivative works without prior written permission.
+All works under `src/content/` whose frontmatter has `form: novel` (fiction, serialized chapters and worldbuilding) are **All rights reserved**. They may not be copied, redistributed, modified or used for derivative works without prior written permission.
 
 ## 그 밖의 글 · Other writing — CC BY-NC-ND 4.0
 

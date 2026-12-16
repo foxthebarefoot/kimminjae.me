@@ -1,4 +1,5 @@
 ---
+form: note
 title: EmerCiv의 평평한 존재론
 date: 2026-04-05
 tags: [EmerCiv, gamedesign, indiegame]

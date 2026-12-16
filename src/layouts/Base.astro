@@ -2,17 +2,48 @@
 interface Props {
   title?: string;
   bodyClass?: string;
+  /** 민재가 고른 문장(line) 또는 본문 첫 문장. 없으면 태그를 넣지 않는다 (새로 지어 쓰지 않음) */
+  description?: string;
+  /** 공유 미리보기 이미지. 이미 구운 448px 1비트 PNG를 그대로 쓴다 */
+  image?: string;
+  type?: 'website' | 'article';
+  lang?: 'ko' | 'en';
 }
 
-const { title = 'kimminjae', bodyClass } = Astro.props;
+const { title = 'kimminjae', bodyClass, description, image = '/og.png', type = 'website', lang = 'ko' } = Astro.props;
+const site = Astro.site ?? new URL('https://kimminjae.me');
+const url = new URL(Astro.url.pathname, site).href;
+const img = new URL(image, site).href;
+// 같은 글의 다른 언어 주소: /en/… ↔ /…
+const path = Astro.url.pathname;
+const koPath = path.startsWith('/en/') ? path.slice(3) : path;
+const enPath = path.startsWith('/en/') ? path : null;
 ---
 
 <!DOCTYPE html>
-<html lang="ko">
+<html lang={lang}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
+  {description && <meta name="description" content={description} />}
+  <link rel="canonical" href={url} />
+  {enPath && <link rel="alternate" hreflang="ko" href={new URL(koPath, site).href} />}
+  {enPath && <link rel="alternate" hreflang="en" href={url} />}
+  <link rel="alternate" type="application/rss+xml" title="kimminjae" href="/rss.xml" />
+
+  <meta property="og:type" content={type} />
+  <meta property="og:site_name" content="kimminjae" />
+  <meta property="og:title" content={title} />
+  {description && <meta property="og:description" content={description} />}
+  <meta property="og:url" content={url} />
+  <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'ko_KR'} />
+  <meta property="og:image" content={img} />
+  <meta name="twitter:card" content="summary" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 </head>
 <body class={bodyClass}>
   <slot />

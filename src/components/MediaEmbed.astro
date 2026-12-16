@@ -26,7 +26,7 @@ function detect(url: string): { provider: Provider; embedUrl: string } {
     const start = tsMatch ? `?start=${tsMatch[1]}` : '';
     return {
       provider: 'youtube',
-      embedUrl: `https://www.youtube.com/embed/${id}${start}`,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${id}${start}`,
     };
   }
 

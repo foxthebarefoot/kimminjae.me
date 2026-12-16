@@ -109,15 +109,15 @@ const closeHref = '#_';
 </main>
 
 {sheets.map(({ p, tile, Content, hasBody }) => (
-  <div class:list={['sheet-dialog', { 'is-cover': p.cover }]} id={p.sheetId} role="dialog" aria-labelledby={`${p.sheetId}-t`}>
-    <a class="sheet-backdrop" href={closeHref} aria-label={en ? 'Close' : '닫기'}></a>
+  <div class:list={['sheet-dialog', { 'is-cover': p.cover }]} id={p.sheetId} role="dialog" aria-modal="true" aria-labelledby={`${p.sheetId}-t`}>
+    <a class="sheet-backdrop" href={closeHref} aria-hidden="true" tabindex="-1"></a>
     <article class="sheet-panel">
       <header class="sheet-bar">
         <span class="tile-label">{formLabel(p.kind, lang)} · {shortDateOf(p.date, lang)}</span>
         <a class="sheet-close" href={closeHref}>{en ? 'Close' : '닫기'}</a>
       </header>
 
-      <h2 class="sheet-title" id={`${p.sheetId}-t`} set:html={p.title} />
+      <h2 class="sheet-title" id={`${p.sheetId}-t`} tabindex="-1" data-sheet-title set:html={p.title} />
       {p.sub && <p class="sheet-sub">{p.sub}</p>}
       {p.thumb && (
         <!-- 모바일·데스크탑 모두 224px 판을 1배로 -->
@@ -131,7 +131,7 @@ const closeHref = '#_';
             {tile.members.map((m) => (
               <li>
                 {m === p ? (
-                  <span class="here"><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></span>
+                  <span class="here" aria-current="page"><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></span>
                 ) : (
                   <a href={hrefOf(m, lang)}><small>{shortDateOf(m.date, lang)}</small><small>{formLabel(m.kind, lang)}</small><span set:html={m.title} /></a>
                 )}
@@ -215,4 +215,33 @@ const closeHref = '#_';
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();
   });
+
+  // 3) 접근성 보강: 열면 포커스를 시트 제목으로, 뒤의 벽은 inert, 닫으면 누른 타일로 되돌린다.
+  // <dialog>·Popover는 쓰지 않는다. 둘 다 시트의 주소(#p-…)를 잃어 공유·뒤로가기가 깨진다.
+  // 스크립트가 꺼져 있어도 :target만으로 지금처럼 열리고 닫힌다.
+  let opener: HTMLElement | null = null;
+  let savedY = 0;
+  const bg = [document.querySelector('header.site-head'), document.querySelector('main.wall'), document.querySelector('footer')];
+  // 해시 이동 때 브라우저가 포커스를 body로 돌려 버리므로, 누른 타일은 클릭 순간에 적어 둔다
+  let lastTile: HTMLElement | null = null;
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLElement>('main.wall a');
+    if (a) lastTile = a;
+  }, true);
+  const sync = () => {
+    const sheet = sheetOf(location.hash);
+    if (sheet) {
+      if (!opener) { opener = lastTile; savedY = scrollY; }
+      bg.forEach((el) => { if (el) (el as HTMLElement).inert = true; });
+      // 시트 안 각주로 옮긴 경우엔 포커스를 빼앗지 않는다
+      if (sheet.id === decodeURIComponent(location.hash.slice(1))) {
+        sheet.querySelector<HTMLElement>('[data-sheet-title]')?.focus({ preventScroll: true });
+      }
+    } else {
+      bg.forEach((el) => { if (el) (el as HTMLElement).inert = false; });
+      if (opener) { opener.focus({ preventScroll: true }); opener = null; lastTile = null; if (scrollY !== savedY) scrollTo(0, savedY); }
+    }
+  };
+  addEventListener('hashchange', sync);
+  sync();
 </script>

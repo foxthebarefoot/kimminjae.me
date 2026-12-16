@@ -21,7 +21,7 @@ const sp = url?.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/
 
 const provider = ytId ? 'youtube' : sp ? 'spotify' : null;
 const embed = ytId
-  ? `https://www.youtube.com/embed/${ytId}?autoplay=1`
+  ? `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1`
   : sp
     ? `https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator&autoplay=1`
     : null;
@@ -70,7 +70,11 @@ const t = lang === 'en'
         f.title = btn.dataset.play!;
         f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
         f.allowFullscreen = true;
-        frame.replaceChildren(f);
+        // 플레이어가 뜨기 전까지는 점묘 이미지를 그대로 두고, 그 위에 투명한 플레이어를 얹는다.
+        // 실패해도 흰 사각형 대신 점묘가 남고, 옆의 'YouTube에서 열기'로 언제든 나갈 수 있다.
+        f.style.opacity = '0';
+        f.addEventListener('load', () => { f.style.opacity = '1'; }, { once: true });
+        frame.append(f);
       } else {
         frame.innerHTML = still;
       }

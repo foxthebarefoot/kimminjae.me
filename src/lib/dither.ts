@@ -2,7 +2,7 @@ import sharp from 'sharp';
 
 // 1비트 디더링 썸네일.
 // 빌드할 때 원본 이미지를 받아 작게 줄이고, 잉크/종이 두 색으로 Floyd–Steinberg 디더링한다.
-// 결과는 /thumbs/<이름>-<m|d|l>.png 파일로 구워진다 (src/pages/thumbs/[name].png.ts).
+// 결과는 /thumbs/<이름>-<m|d|l|m15|d15|l15|x>.png 파일로 구워진다 (src/pages/thumbs/[name].png.ts).
 // 모바일과 데스크탑은 점 굵기가 달라 보이도록 크기를 따로 굽는다.
 // 원본을 못 받으면 null. 조각은 글자만으로 걸리고, 빌드는 절대 실패시키지 않는다.
 
@@ -14,6 +14,12 @@ export const THUMB_SIZES = {
   m: 112, // 모바일: 작은 카드는 1배, 큰 카드·시트는 2배
   d: 224, // 데스크탑: 카드·시트는 1배
   l: 448, // 데스크탑 큰 카드: 1배 (다른 데스크탑 카드와 점 굵기가 같다)
+  // 화면 배율별 판: 점 하나 = 화면 픽셀 하나. 배율 1.5(4K 150% 등)에 1배 판을 늘리면
+  // 점이 1칸·2칸으로 들쭉날쭉해져 노이즈처럼 보인다. 2배 판은 위 판을 같이 쓴다(m2=d, d2=l).
+  m15: 168,
+  d15: 336,
+  l15: 672,
+  x: 896, // l의 2배
 } as const;
 export type ThumbSize = keyof typeof THUMB_SIZES;
 
@@ -131,11 +137,20 @@ export function thumbPng(url: string | undefined, size: ThumbSize): Promise<Buff
   return pngCache.get(key)!;
 }
 
-export interface ThumbSet { m: string; d: string; l: string }
+export interface ThumbSet {
+  m: string; d: string; l: string;
+  /** img/source의 srcset: 1x · 1.5x · 2x */
+  ms: string; ds: string; ls: string;
+}
 
 /** 구운 썸네일 주소 세 벌. 원본을 못 받았으면 null */
 export async function thumbSet(id: string, url: string | undefined): Promise<ThumbSet | null> {
   const ok = await thumbPng(url, 'm');
   if (!ok) return null;
-  return { m: `/thumbs/${id}-m.png`, d: `/thumbs/${id}-d.png`, l: `/thumbs/${id}-l.png` };
+  const u = (k: ThumbSize) => `/thumbs/${id}-${k}.png`;
+  const set = (a: ThumbSize, b: ThumbSize, c: ThumbSize) => `${u(a)} 1x, ${u(b)} 1.5x, ${u(c)} 2x`;
+  return {
+    m: u('m'), d: u('d'), l: u('l'),
+    ms: set('m', 'm15', 'd'), ds: set('d', 'd15', 'l'), ls: set('l', 'l15', 'x'),
+  };
 }
